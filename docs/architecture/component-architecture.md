@@ -1,50 +1,88 @@
 # C4 Level 3 — Component Architecture
 
-Hanya komponen yang ada di source code yang digambar penuh. Komponen dalam kerangka putus-putus adalah rencana produk.
+Hanya komponen yang ada di source code yang digambar penuh. Fitur keuangan lanjutan adalah rencana produk.
 
 ```mermaid
 flowchart TB
     subgraph FE["Frontend (Next.js App Router)"]
-        Layout["RootLayout<br/>app/layout.tsx"]
-        Page["Home (landing bawaan)<br/>app/page.tsx"]
-        CSS["globals.css<br/>Tailwind v4"]
-        Layout --> Page
-        Layout --> CSS
+        RootLayout["RootLayout + AuthProvider<br/>app/layout.tsx"]
+        Proxy["proxy.ts<br/>cek cookie /dashboard"]
+        AuthPages["/login, /register<br/>components/auth/*-form.tsx"]
+        Dashboard["/dashboard (Server Component)<br/>+ DashboardShell"]
+        BFF["app/api/auth/{login,register,me,logout}/route.ts"]
+        ApiClient["lib/api/client.ts (Axios)<br/>lib/api/server.ts (server fetch)"]
+        AuthLib["lib/auth/*<br/>session cookie, response parser, validation"]
+        RootLayout --> AuthPages
+        RootLayout --> Dashboard
+        AuthPages --> ApiClient
+        AuthPages --> AuthLib
+        Dashboard --> AuthLib
+        ApiClient -->|"same-origin /api/auth/*"| BFF
+        BFF --> AuthLib
+        BFF -->|"Bearer (server-side)"| ApiClient
+        Proxy -.-> Dashboard
     end
     subgraph BE["Backend (Laravel)"]
-        Routes["routes/api.php<br/>GET /user"]
-        MW["Middleware auth:sanctum<br/>(bawaan Sanctum)"]
-        Closure["Route closure<br/>return $request->user()"]
-        UserModel["App\\Models\\User"]
-        Routes --> MW --> Closure --> UserModel
+        Routes["routes/api.php<br/>register, login, logout, user"]
+        AuthCtrl["Api\\AuthController"]
+        UserCtrl["Api\\UserController"]
+        Requests["Auth\\RegisterRequest<br/>Auth\\LoginRequest"]
+        Resource["UserResource"]
+        Limiters["RateLimiter login/register<br/>AppServiceProvider"]
+        MW["auth:sanctum"]
+        Routes --> Requests --> AuthCtrl
+        Routes --> MW --> UserCtrl --> Resource
+        Limiters --> Routes
+        AuthCtrl --> Resource
     end
     subgraph DB["Database"]
         Users[(users)]
         Tokens[(personal_access_tokens)]
         Sessions[(sessions)]
     end
-    Page -.->|"direncanakan: Axios + Bearer Token"| Routes
-    UserModel --> Users
+    AuthCtrl --> Users
+    AuthCtrl --> Tokens
     MW --> Tokens
-    UserModel -.-> Sessions
+    UserCtrl --> Users
 ```
 
 ## Inventaris Komponen Aktual
 
+### Frontend
+
 | Komponen | Lokasi | Keterangan |
 |---|---|---|
-| `RootLayout` | `finance-frontend/app/layout.tsx` | HTML shell, font Geist, metadata bawaan |
-| Halaman landing | `finance-frontend/app/page.tsx` | Halaman contoh bawaan Next.js |
-| Route API | `finance-backend/routes/api.php` | Satu route: `GET /user` + `auth:sanctum` |
-| Model User | `finance-backend/app/Models/User.php` | Fillable `name,email,password`; hidden `password,remember_token`; cast password `hashed` |
-| Base Controller | `app/Http/Controllers/Controller.php` | Kosong (abstract) |
-| Service provider | `app/Providers/AppServiceProvider.php` | Kosong (bawaan) |
+| Root layout | `app/layout.tsx` | Font Space Grotesk + Inter, metadata Uangku, membungkus `AuthProvider` |
+| Halaman root | `app/page.tsx` | Mengalihkan ke `/dashboard` atau `/login` berdasarkan status sesi |
+| Grup auth | `app/(auth)/layout.tsx`, `login/page.tsx`, `register/page.tsx` | Halaman masuk/daftar; pengguna terautentikasi dialihkan ke `/dashboard` di klien |
+| Form auth | `components/auth/login-form.tsx`, `register-form.tsx`, `auth-provider.tsx`, `auth-layout.tsx` | Validasi klien, submit Axios, error server per field, `useAuth` |
+| UI kit | `components/ui/{text-field,password-field,form-alert,loading-screen}.tsx` | Komponen form aksesibel sesuai design system Neo-Brutalism |
+| Layout aplikasi | `components/layout/{brand-mark,dashboard-shell,logout-button,dashboard-skeleton,dashboard-unavailable}.tsx` | Shell dashboard, tombol keluar, state loading/error |
+| Dashboard | `app/dashboard/page.tsx` | Server Component di dalam `<Suspense>`; validasi sesi via `getCurrentUser()` |
+| BFF | `app/api/auth/{login,register,me,logout}/route.ts` | Proxy same-origin ke Laravel + manajemen cookie `HttpOnly` |
+| Proxy | `proxy.ts` | Redirect optimistis `/dashboard` → `/login` bila cookie sesi tidak ada |
+| Library | `lib/api/{client,auth,server,request}.ts`, `lib/auth/{session,server,response,validation,cookie-options,origin,constants,bff}.ts`, `lib/utils/errors.ts`, `types/auth.ts` | Klien Axios, fetch server, helper cookie/validasi/normalisasi error, tipe |
+| Skrip & test | `package.json` (`lint`, `typecheck`, `test`, `build`), `tests/*.test.mjs` | Test unit Node untuk validasi, normalisasi error, helper auth/BFF |
 
-**Belum ada:** direktori `components/`, `hooks/`, `services/`, `lib/` di frontend; `app/Http/Requests`, `app/Http/Resources`, `app/Http/Middleware` kustom, serta model/controller fitur keuangan di backend.
+### Backend
 
-## Lifecycle Request Aktual (`GET /api/user`)
+| Komponen | Lokasi | Keterangan |
+|---|---|---|
+| Route API | `routes/api.php` | `POST /register`, `POST /login`, `POST /logout`, `GET /user` |
+| Auth controller | `app/Http/Controllers/Api/AuthController.php` | Register, login (pesan generik), logout (cabut token aktif), penerbitan token dengan `expires_at` |
+| User controller | `app/Http/Controllers/Api/UserController.php` | Mengembalikan `UserResource` pengguna login |
+| Form Request | `app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php` | Normalisasi `name`/`email`, aturan validasi, pesan Indonesia |
+| Resource | `app/Http/Resources/UserResource.php` | Hanya kolom aman: `id`, `name`, `email`, `email_verified_at`, `created_at`, `updated_at` |
+| Rate limiter | `app/Providers/AppServiceProvider.php` | Limiter `login` (10/email+IP, 30/IP per menit) dan `register` (10/IP per menit) |
+| Exception JSON | `bootstrap/app.php` | Format error seragam `UNAUTHENTICATED`, `VALIDATION_ERROR`, `TOO_MANY_REQUESTS` |
+| Model User | `app/Models/User.php` | `HasApiTokens`, fillable `name,email,password`, hidden `password,remember_token`, cast `hashed` |
 
-1. Request masuk ke router Laravel (`bootstrap/app.php` mendaftarkan `routes/api.php`).
-2. Middleware `auth:sanctum` memvalidasi Bearer Token terhadap `personal_access_tokens` (atau sesi `web` untuk domain stateful).
-3. Closure mengembalikan `$request->user()`; Eloquent menyembunyikan `password` & `remember_token`.
-4. Exception pada path `api/*` dirender sebagai JSON (`bootstrap/app.php`).
+**Belum ada:** model/controller/migration `Category`, `Transaction`, `Budget`; endpoint ringkasan dashboard; verifikasi email dan reset password.
+
+## Lifecycle Request Aktual (`POST /api/login`)
+
+1. Request masuk ke router Laravel (`routes/api.php` → middleware `throttle:login`).
+2. `LoginRequest` menormalkan email lalu memvalidasi input (gagal → `422 VALIDATION_ERROR`).
+3. `AuthController::login()` mencari user dan `Hash::check`; gagal → `401 INVALID_CREDENTIALS` dengan pesan generik.
+4. Sukses → `createToken('auth-token', ['*'], $expiresAt)` lalu respons `200` dengan `message` dan `data {user, token, token_type, expires_in, expires_at}`.
+5. Rate limit terlampaui → `429 TOO_MANY_REQUESTS` + header `Retry-After`. Exception pada `api/*` selalu dirender JSON (`bootstrap/app.php`).

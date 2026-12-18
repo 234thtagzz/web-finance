@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #fde047;
+  --color-background: #fffdf5;
+  --color-foreground: #171717;
+  --color-ink: #171717;
+  --color-surface: #ffffff;
+  --color-accent-green: #a3e635;
+  --color-accent-blue: #93c5fd;
+  --color-accent-pink: #f9a8d4;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-muted: #57534e;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-neo-sm: 3px 3px 0 0 #171717;
+  --shadow-neo: 5px 5px 0 0 #171717;
+  --shadow-neo-lg: 8px 8px 0 0 #171717;
+
+  --radius-neo: 8px;
+  --radius-neo-sm: 6px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .neo-border {
+    border: 3px solid var(--color-ink);
+  }
+
+  .neo-border-2 {
+    border: 2px solid var(--color-ink);
+  }
+
+  .neo-shadow {
+    box-shadow: var(--shadow-neo);
+  }
+
+  .neo-shadow-lg {
+    box-shadow: var(--shadow-neo-lg);
+  }
+
+  .neo-shadow-sm {
+    box-shadow: var(--shadow-neo-sm);
+  }
+
+  .neo-card {
+    background-color: var(--color-surface);
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-neo);
+    box-shadow: var(--shadow-neo-lg);
+  }
+
+  .neo-grid-bg {
+    background-color: var(--color-background);
+    background-image:
+      linear-gradient(to right, rgb(23 23 23 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(23 23 23 / 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .neo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background-color: var(--color-surface);
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .neo-btn {
+    display: inline-flex;
+    min-height: 48px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-neo-sm);
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-ink);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .neo-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 0 var(--color-ink);
+  }
+
+  .neo-btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 0 var(--color-ink);
+  }
+
+  .neo-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+    box-shadow: 2px 2px 0 0 var(--color-ink);
+  }
+
+  .neo-btn-primary {
+    background-color: var(--color-primary);
+  }
+
+  .neo-btn-surface {
+    background-color: var(--color-surface);
+  }
+
+  .neo-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-ink);
+  }
+
+  .neo-input {
+    width: 100%;
+    min-height: 48px;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-neo-sm);
+    background-color: var(--color-surface);
+    padding: 0.75rem 0.875rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--color-foreground);
+    transition:
+      box-shadow 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .neo-input::placeholder {
+    color: #78716c;
+  }
+
+  .neo-input:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+  }
+
+  .neo-input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    box-shadow: 4px 4px 0 0 var(--color-danger);
+  }
+
+  .neo-input[aria-invalid="true"]:focus-visible {
+    outline-color: var(--color-danger);
+  }
+
+  .neo-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.375rem;
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.5rem;
+    transform: translateY(-50%);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    transition: background-color 120ms ease;
+  }
+
+  .neo-password-toggle:hover {
+    background-color: var(--color-primary);
+  }
+
+  .neo-link {
+    font-weight: 700;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: background-color 120ms ease;
+  }
+
+  .neo-link:hover {
+    background-color: var(--color-primary);
+  }
+}
+
+@layer utilities {
+  .neo-loader-dot {
+    animation: neo-bounce 900ms ease-in-out infinite;
+  }
+
+  .neo-loader-dot:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .neo-loader-dot:nth-child(3) {
+    animation-delay: 240ms;
+  }
+}
+
+@keyframes neo-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+
+  40% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .neo-btn:hover:not(:disabled),
+  .neo-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

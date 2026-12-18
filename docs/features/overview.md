@@ -4,8 +4,8 @@ Dokumen ini adalah peta fitur berdasarkan source code. Status terperinci (dengan
 
 | Modul | Dokumen | Status ringkas |
 |---|---|---|
-| Autentikasi | [authentication.md](./authentication.md) | Terbatas — konfigurasi Sanctum + `GET /api/user` saja |
-| Dashboard | [dashboard.md](./dashboard.md) | Belum diimplementasikan |
+| Autentikasi | [authentication.md](./authentication.md) | Terimplementasi (Fase 1) — register, login, logout, profil, sesi BFF |
+| Dashboard | [dashboard.md](./dashboard.md) | Kerangka terproteksi tersedia; ringkasan keuangan belum ada |
 | Transaksi | [transactions.md](./transactions.md) | Belum diimplementasikan |
 | Kategori | [categories.md](./categories.md) | Belum diimplementasikan |
 | Anggaran | [budgeting.md](./budgeting.md) | Belum diimplementasikan |

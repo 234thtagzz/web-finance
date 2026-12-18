@@ -11,13 +11,16 @@
 - Penamaan: Model `StudlyCase` singular (`Transaction`), controller `<Model>Controller`, tabel `snake_case` jamak, migration `create_<table>_table`.
 - Validasi input lewat Form Request; jangan validasi manual di dalam controller untuk endpoint tulis.
 - Query pengguna selalu melalui relasi pemilik (`$request->user()->transactions()`), bukan `user_id` dari input klien.
-- Respons API mengikuti kontrak yang terdaftar di [../api/openapi.yaml](../api/openapi.yaml); tidak ada envelope saat ini — perubahan kontrak harus memperbarui OpenAPI.
+- Respons API mengikuti kontrak yang terdaftar di [../api/openapi.yaml](../api/openapi.yaml): envelope `{message?, data}` untuk sukses dan `{message, code?, errors?}` untuk error — perubahan kontrak harus memperbarui OpenAPI.
+- Pesan error validasi/autentikasi untuk pengguna ditulis dalam Bahasa Indonesia; pesan kredensial salah harus generik.
 
 ## Frontend (Next.js/TypeScript)
 
 - TypeScript `strict`. Alias `@/*` menunjuk root proyek frontend.
-- Route = folder di `app/` dengan `page.tsx`; layout bersama di `layout.tsx`.
-- Komponen: `PascalCase.tsx`; hook: `useXxx.ts`; service API terpusat di satu modul (rekomendasi — belum ada).
+- Route = folder di `app/` dengan `page.tsx`; layout bersama di `layout.tsx`; route handler BFF di `app/api/**/route.ts`.
+- Komponen: `PascalCase.tsx`; hook/context di `components/**` atau `hooks/` (`useAuth` saat ini diekspor dari `components/auth/auth-provider.tsx`); panggilan API terpusat di `lib/api/`.
+- Teks UI berbahasa Indonesia dan memakai design system Neo-Brutalism (`app/globals.css`).
+- Jangan memanggil backend Laravel langsung dari browser; gunakan BFF same-origin yang menyimpan token di cookie `HttpOnly`.
 - Jangan menaruh nilai sensitif di variabel `NEXT_PUBLIC_*` (terekspos ke browser).
 
 ## Git &amp; Commit

@@ -6,7 +6,10 @@ Folder ini mencatat keputusan arsitektur penting. Format mengikuti templat ringa
 
 | ADR | Judul | Status | Tanggal |
 |---|---|---|---|
-| — | (belum ada ADR terbit) | — | — |
+| [ADR-0002](./ADR-0002-flatten-monorepo.md) | Ratakan gitlink aplikasi menjadi folder biasa dalam satu repo | Accepted | 2026-12-18 |
+| [ADR-0003](./ADR-0003-bff-cookie-auth.md) | Autentikasi Sanctum melalui BFF Next.js dengan cookie HttpOnly | Accepted | 2026-12-18 |
+
+[ADR-0001-template.md](./ADR-0001-template.md) adalah templat kosong, bukan keputusan.
 
 ## Kebijakan
 
@@ -15,6 +18,6 @@ Folder ini mencatat keputusan arsitektur penting. Format mengikuti templat ringa
 
 ## Cara Membuat ADR Baru
 
-1. Salin templat, beri nomor berurutan (`ADR-0002-...md`).
+1. Salin templat, beri nomor berurutan (`ADR-0004-...md`).
 2. Isi semua bagian; pilih status: `Proposed`, `Accepted`, `Deprecated`, atau `Superseded`.
 3. Tambahkan barisnya ke indeks di atas.

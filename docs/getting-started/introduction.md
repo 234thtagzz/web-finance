@@ -9,16 +9,18 @@ Personal Finance Management adalah aplikasi web untuk mengelola keuangan pribadi
 
 ## Kondisi Aktual (Penting Dibaca Dulu)
 
-Repository ini berada pada tahap **inisialisasi**. Yang benar-benar sudah ada:
+Repository ini telah menyelesaikan **Fase 1: Fondasi yang Dapat Dijalankan**. Yang benar-benar sudah ada:
 
 | Komponen | Bukti |
 |---|---|
-| Frontend Next.js App Router dengan landing page bawaan | `finance-frontend/app/page.tsx`, `layout.tsx`, `globals.css` |
-| Backend Laravel dengan route `GET /api/user` (`auth:sanctum`) | `finance-backend/routes/api.php` |
+| Frontend Next.js App Router dengan halaman `/login`, `/register`, `/dashboard` terproteksi bergaya Neo-Brutalism | `finance-frontend/app/(auth)/*`, `app/dashboard/page.tsx`, `components/`, `app/globals.css` |
+| BFF Next.js `/api/auth/*` dengan cookie `HttpOnly` | `finance-frontend/app/api/auth/*/route.ts`, `lib/auth/` |
+| Backend Laravel: register, login, logout, profil pengguna (`GET /api/user`) dengan Sanctum, rate limit, dan error JSON | `finance-backend/routes/api.php`, `app/Http/Controllers/Api/`, `app/Http/Requests/Auth/` |
 | Model `User` + 9 tabel bawaan Laravel (termasuk `personal_access_tokens`) | `app/Models/User.php`, `database/migrations/` |
-| Konfigurasi Sanctum & CORS untuk `localhost:3000` | `config/sanctum.php`, `config/cors.php` |
+| Konfigurasi Sanctum &amp; CORS | `config/sanctum.php`, `config/cors.php` |
+| Test backend (23 test) dan frontend (22 test) | `finance-backend/tests/Feature/Auth/*`, `finance-frontend/tests/*.test.mjs` |
 
-Yang **belum ada**: endpoint login/register/logout, controller/model/migration transaksi & kategori, halaman dashboard/transaksi/kategori, service API frontend. Spesifikasi produk lengkapnya ada di [requirements.md](../project/requirements.md); status terperinci di [status.md](../project/status.md).
+Yang **belum ada**: controller/model/migration transaksi, kategori, anggaran; ringkasan/grafik keuangan di dashboard; verifikasi email &amp; reset kata sandi. Spesifikasi produk lengkapnya ada di [requirements.md](../project/requirements.md); status terperinci di [status.md](../project/status.md).
 
 ## Cara Menggunakan Dokumentasi Ini
 

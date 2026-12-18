@@ -5,11 +5,11 @@
 Aplikasi web manajemen keuangan pribadi untuk mencatat pemasukan dan pengeluaran, mengelola kategori transaksi, memantau saldo, dan melihat laporan keuangan melalui dashboard interaktif.
 
 <p style="margin-top: 1rem; color: #ff0000; font-weight: 900; text-transform: uppercase; border: 3px solid #ff0000; padding: 0.5rem; display: inline-block;">
-STATUS: TAHAP INISIALISASI (BOILERPLATE) — FITUR KEUANGAN BELUM DIIMPLEMENTASIKAN
+STATUS: FASE 1 SELESAI — FONDASI AUTENTIKASI BERJALAN; FITUR KEUANGAN BELUM DIIMPLEMENTASIKAN
 </p>
 
 <p style="margin-top: 1rem; font-size: 0.9rem;">
-Backend Laravel menyediakan satu endpoint API terproteksi (`GET /api/user`) dan frontend Next.js masih menampilkan halaman landing bawaan. Detailnya di [docs/project/status.md](./docs/project/status.md).
+Backend Laravel menyediakan API register, login, logout, dan profil pengguna (Sanctum, token kedaluwarsa, rate limit). Frontend Next.js bergaya Neo-Brutalism menyediakan halaman <code>/login</code>, <code>/register</code>, dan <code>/dashboard</code> terproteksi melalui BFF cookie <code>HttpOnly</code>. Detailnya di <a href="./docs/project/status.md">docs/project/status.md</a>.
 </p>
 
 </div>
@@ -18,32 +18,32 @@ Backend Laravel menyediakan satu endpoint API terproteksi (`GET /api/user`) dan 
 
 | Fitur | Status |
 |---|---|
-| Autentikasi pengguna (Sanctum Bearer Token) | Konfigurasi tersedia, endpoint terbatas |
-| Manajemen pemasukan & pengeluaran | Belum diimplementasikan |
+| Autentikasi pengguna (Sanctum Bearer Token + BFF cookie HttpOnly) | **Terimplementasi (Fase 1)** — register, login, logout, profil, rate limit |
+| Dashboard terproteksi | **Kerangka tersedia** — profil pengguna nyata + roadmap fitur; ringkasan keuangan belum ada |
+| Manajemen pemasukan &amp; pengeluaran | Belum diimplementasikan |
 | Manajemen kategori transaksi | Belum diimplementasikan |
-| Dashboard & ringkasan saldo | Belum diimplementasikan |
 | Grafik keuangan bulanan | Belum diimplementasikan |
-| Anggaran (budgeting) & ekspor laporan | Belum diimplementasikan |
+| Anggaran (budgeting) &amp; ekspor laporan | Belum diimplementasikan |
 
 ## Teknologi
 
 | Layer | Teknologi | Versi (`package.json`/`composer.json`) |
 |---|---|---|
 | Frontend | Next.js (App Router), React, TypeScript | Next.js 16.5.3, React 19.3.1, TS ^5 |
-| Styling | Tailwind CSS | 4.3.3 |
+| Styling | Tailwind CSS + design system Neo-Brutalism | 4.3.3 |
 | Backend | Laravel, PHP | ^13.17, ^8.3 |
 | Auth API | Laravel Sanctum | ^4.0 |
-| Database | MySQL (`finance_db`), SQLite untuk development bawaan | — |
-| Library frontend terpasang (belum dipakai) | Axios, Lucide React, Recharts | ^1.22.0, ^1.94.0, ^3.11.3 |
+| Database | MySQL (`finance_db`), SQLite untuk template development | — |
+| Library frontend | Axios, Lucide React (terpakai); Recharts (terpasang, belum dipakai) | ^1.22.0, ^1.94.0, ^3.11.3 |
 
 ## Arsitektur Singkat
 
-Monorepo terdekopling (decoupled monorepo): `finance-frontend/` (Next.js, port 3000) berkomunikasi dengan `finance-backend/` (Laravel REST API, port 8000) melalui HTTP/JSON dengan Bearer Token. Penjelasan lengkap: [docs/architecture/overview.md](./docs/architecture/overview.md).
+Monorepo terdekopling (decoupled monorepo): `finance-frontend/` (Next.js, port 3000) berkomunikasi dengan `finance-backend/` (Laravel REST API, port 8000). Browser hanya memanggil BFF same-origin `/api/auth/*`; token Sanctum disimpan server Next.js di cookie `HttpOnly` dan dikirim server-ke-server sebagai Bearer Token. Penjelasan lengkap: [docs/architecture/overview.md](./docs/architecture/overview.md).
 
 ```mermaid
 flowchart LR
-    U[Pengguna] --> FE[Frontend<br/>Next.js :3000]
-    FE -->|"REST API + Bearer Token"| BE[Backend<br/>Laravel :8000]
+    U[Pengguna] --> FE[Frontend Next.js :3000<br/>UI + BFF /api/auth/*]
+    FE -->|"REST API + Bearer Token<br/>server-ke-server"| BE[Backend Laravel :8000]
     BE --> DB[(MySQL<br/>finance_db)]
 ```
 
@@ -51,7 +51,7 @@ flowchart LR
 
 ```text
 web-finance/
-├── finance-frontend/   # Next.js App Router
+├── finance-frontend/   # Next.js App Router + BFF /api/auth/*
 ├── finance-backend/    # Laravel REST API
 ├── docs/               # Dokumentasi (Diátaxis)
 ├── README.md
@@ -62,7 +62,7 @@ web-finance/
 
 ## Prasyarat
 
-PHP 8.3+, Composer, Node.js 20+, dan MySQL (mis. Laragon di Windows). Detail: [docs/getting-started/prerequisites.md](./docs/getting-started/prerequisites.md).
+PHP 8.3+, Composer, Node.js 22.18+ (disarankan 24 LTS atau lebih baru), dan MySQL (mis. Laragon di Windows). Detail: [docs/getting-started/prerequisites.md](./docs/getting-started/prerequisites.md).
 
 ## Quick Start
 
@@ -70,7 +70,7 @@ Backend (dari `finance-backend/`):
 
 ```bash
 composer install
-cp .env.example .env        # sesuaikan DB_* untuk MySQL
+cp .env.example .env        # sesuaikan DB_* untuk MySQL, FRONTEND_URL, SANCTUM_EXPIRATION
 php artisan key:generate
 php artisan migrate
 php artisan serve           # http://localhost:8000
@@ -80,14 +80,15 @@ Frontend (dari `finance-frontend/`):
 
 ```bash
 npm install
+cp .env.example .env.local  # API_BASE_URL=http://127.0.0.1:8000/api
 npm run dev                 # http://localhost:3000
 ```
 
-Panduan lengkap: [docs/getting-started/installation.md](./docs/getting-started/installation.md) dan [environment-setup.md](./docs/getting-started/environment-setup.md).
+Buka `http://localhost:3000` lalu daftar di `/register`. Panduan lengkap: [docs/getting-started/installation.md](./docs/getting-started/installation.md) dan [environment-setup.md](./docs/getting-started/environment-setup.md).
 
 ## Environment
 
-Variabel utama backend: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Frontend: `NEXT_PUBLIC_API_URL`. Daftar lengkap di [docs/operations/configuration.md](./docs/operations/configuration.md). Jangan pernah meng-commit berkas `.env`.
+Variabel utama backend: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `FRONTEND_URL`, `SANCTUM_EXPIRATION`. Frontend: `API_BASE_URL` (server-side, bukan `NEXT_PUBLIC_*`). Daftar lengkap di [docs/operations/configuration.md](./docs/operations/configuration.md). Jangan pernah meng-commit berkas `.env`/`.env.local`.
 
 ## Database
 
@@ -97,12 +98,13 @@ Database target: MySQL `finance_db` (dibuat manual). Template `.env.example` baw
 
 | Aplikasi | Perintah | Fungsi |
 |---|---|---|
-| Frontend | `npm run dev` / `npm run build` / `npm run start` / `npm run lint` | Dev server, build, production server, lint |
-| Backend | `php artisan serve` / `php artisan migrate` / `php artisan test` | Dev server, migration, test |
+| Frontend | `npm run dev` / `npm run build` / `npm run start` | Dev server, build, production server |
+| Frontend | `npm run lint` / `npm run typecheck` / `npm test` | ESLint, cek TypeScript, unit test Node |
+| Backend | `php artisan serve` / `php artisan migrate` / `php artisan test` | Dev server, migration, test PHPUnit |
 
 ## Pengujian
 
-Backend: `php artisan test` (PHPUnit, database SQLite `:memory:`). Frontend saat ini hanya menyediakan `npm run lint`; belum ada test frontend. Lihat [docs/development/testing.md](./docs/development/testing.md).
+Backend: `php artisan test` (PHPUnit, SQLite `:memory:`) — 23 test, 141 assertion mencakup registrasi, login, logout, profil, kedaluwarsa token, dan rate limit. Frontend: `npm test` (Node test runner bawaan, 22 test) mencakup validasi, normalisasi error, dan helper auth/BFF; ditambah `npm run lint`, `npm run typecheck`, dan `npm run build`. Belum ada suite browser otomatis. Lihat [docs/development/testing.md](./docs/development/testing.md).
 
 ## Dokumentasi
 

@@ -5,7 +5,7 @@
 Dokumentasi proyek **Personal Finance Management** disusun mengikuti kerangka [Diátaxis](https://diataxis.fr/): tutorial (belajar), panduan how-to (menyelesaikan tugas), referensi teknis (fakta presisi), dan penjelasan (konsep & keputusan). Seluruh isi ditulis dalam Bahasa Indonesia dan diverifikasi terhadap source code aktual.
 
 <p style="margin-top: 1rem; color: #ff0000; font-weight: 900; text-transform: uppercase; border: 3px solid #ff0000; padding: 0.5rem; display: inline-block;">
-PROYEK MASIH TAHAP INISIALISASI — HANYA `GET /api/user` TERSEDIA
+FASE 1 SELESAI — AUTENTIKASI BERJALAN; FITUR KEUANGAN BELUM DIIMPLEMENTASIKAN
 </p>
 
 <p style="margin-top: 1rem; font-size: 0.9rem;">

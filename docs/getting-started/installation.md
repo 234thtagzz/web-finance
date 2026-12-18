@@ -1,6 +1,6 @@
 # Instalasi
 
-Panduan ini menjalankan proyek dari kondisi komputer baru. Setiap perintah mencantumkan direktori kerjanya. Hasil akhir yang diharapkan: backend di `http://localhost:8000`, frontend di `http://localhost:3000`.
+Panduan ini menjalankan proyek dari kondisi komputer baru. Setiap perintah mencantumkan direktori kerjanya. Hasil akhir yang diharapkan: backend di `http://localhost:8000`, frontend di `http://localhost:3000`, dan halaman `/login` dapat dibuka.
 
 ## 1. Ambil Repository
 
@@ -9,7 +9,7 @@ git clone <url-repository> web-finance
 cd web-finance
 ```
 
-> Kondisi khusus repo ini: `finance-frontend/` dan `finance-backend/` saat ini terekam di repo root sebagai gitlink tanpa `.gitmodules`. Setelah clone, kedua folder tetap terisi dari snapshot yang ter-commit; perubahan di dalamnya harus di-commit dari masing-masing repo nested atau dirapikan maintainer (lihat [../development/workflow.md](../development/workflow.md)).
+Kedua aplikasi (`finance-frontend/` dan `finance-backend/`) dilacak langsung sebagai folder biasa dalam satu repo root (lihat [ADR-0002](../architecture/decisions/ADR-0002-flatten-monorepo.md)); tidak ada submodule yang perlu diinisialisasi.
 
 ## 2. Backend — Instalasi Dependensi
 
@@ -37,7 +37,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Lalu edit `.env` mengikuti [environment-setup.md](./environment-setup.md) (khususnya `DB_CONNECTION=mysql` dan `DB_*`).
+Lalu edit `.env` mengikuti [environment-setup.md](./environment-setup.md) (khususnya `DB_CONNECTION=mysql`, `DB_*`, `FRONTEND_URL`, dan `SANCTUM_EXPIRATION`).
 
 ## 5. Migration
 
@@ -55,9 +55,10 @@ Direktori kerja: `finance-frontend/`
 
 ```bash
 npm install
+cp .env.example .env.local
 ```
 
-Pastikan `.env.local` berisi `NEXT_PUBLIC_API_URL` (lihat [environment-setup.md](./environment-setup.md)).
+Pastikan `.env.local` berisi `API_BASE_URL=http://127.0.0.1:8000/api` (lihat [environment-setup.md](./environment-setup.md)).
 
 ## 7. Jalankan Kedua Server
 

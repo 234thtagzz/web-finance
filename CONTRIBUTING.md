@@ -4,7 +4,7 @@ Dokumen ini menjelaskan cara berkontribusi pada proyek Personal Finance Manageme
 
 ## Prasyarat
 
-- PHP 8.3+, Composer, Node.js 20+, MySQL (deploy lokal: Laragon di Windows).
+- PHP 8.3+, Composer, Node.js 22.18+ (disarankan 24 LTS+), MySQL (deploy lokal: Laragon di Windows).
 - Git.
 
 ## Setup Repository
@@ -14,7 +14,7 @@ git clone <url-repository> web-finance
 cd web-finance
 ```
 
-> Catatan kondisi repo saat ini: `finance-frontend/` dan `finance-backend/` terekam sebagai gitlink/submodule tanpa berkas `.gitmodules`, sehingga `git submodule` tidak berfungsi. Perlakukan keduanya sebagai direktori biasa sampai struktur ini dirapikan oleh maintainer. Detail di [docs/development/workflow.md](./docs/development/workflow.md).
+> `finance-frontend/` dan `finance-backend/` adalah folder biasa yang dilacak langsung oleh repo root (gitlink sudah diratakan, lihat [ADR-0002](./docs/architecture/decisions/ADR-0002-flatten-monorepo.md)). Tidak ada submodule yang perlu diinisialisasi.
 
 ## Standar Branch
 
@@ -44,7 +44,7 @@ docs: document Sanctum authentication flow
 
 1. Buat branch dari `main` mengikuti pola di atas.
 2. Kerjakan perubahan sekecil mungkin; jangan mencampur refactor besar dengan fitur.
-3. Jalankan verifikasi yang relevan: `php artisan test` (backend), `npm run lint` (frontend).
+3. Jalankan verifikasi yang relevan: `php artisan test` (backend); `npm run lint`, `npm run typecheck`, `npm test`, dan `npm run build` (frontend).
 4. Perbarui dokumentasi yang terdampak (lihat bagian di bawah).
 5. Buka pull request dengan deskripsi: masalah, solusi, cara verifikasi, dan tangkapan layar bila mengubah UI.
 6. Minimal satu reviewer menyetujui sebelum merge.

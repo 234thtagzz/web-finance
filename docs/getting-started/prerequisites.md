@@ -6,7 +6,7 @@ Perangkat lunak berikut wajib tersedia sebelum instalasi. Versi diambil dari man
 |---|---|---|
 | PHP | 8.3 (`"php": "^8.3"`) | Backend Laravel |
 | Composer | terbaru | Dependensi PHP |
-| Node.js | 20+ | Frontend Next.js (`@types/node ^20`) |
+| Node.js | 22.18+ (disarankan 24 LTS atau lebih baru; Next.js 16 butuh 20.9+, `npm test` butuh type stripping bawaan) | Frontend Next.js (`@types/node ^20`) |
 | npm (bawaan Node.js) | terbaru | Dependensi frontend; yarn/pnpm/bun juga dapat dipakai |
 | MySQL | 8.x disarankan | Database `finance_db` (di Windows gunakan Laragon) |
 | Git | terbaru | Version control |
@@ -29,4 +29,4 @@ npm -v
 mysql --version
 ```
 
-Hasil yang diharapkan: PHP 8.3.x, Node 20.x atau lebih baru, MySQL terdeteksi. Jika `mysql` tidak ada di PATH (umum pada Laragon), MySQL tetap dapat memakai dari menu Laragon/phpMyAdmin; konfigurasi koneksi hanya bergantung pada host/port/username di `.env`.
+Hasil yang diharapkan: PHP 8.3.x, Node 22.18+ (24 LTS disarankan), MySQL terdeteksi. Jika `mysql` tidak ada di PATH (umum pada Laragon), MySQL tetap dapat memakai dari menu Laragon/phpMyAdmin; konfigurasi koneksi hanya bergantung pada host/port/username di `.env`.
