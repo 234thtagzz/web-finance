@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "clean-code": {
+      "commit": "ec94fe4edfb196e43320c236bc901c00b6bcdc81",
+      "computedHash": "98aafb530880d0cdfabf8acfef32bab4793b2c10f086c06501049b8a12314698",
+      "skillPath": "skills/clean-code/SKILL.md",
+      "source": "ravid7000/skills",
+      "sourceType": "github"
+    },
+    "database-architecture": {
+      "commit": "4c2ea06aa2aba5465a0f088228283f34fc9dae5b",
+      "computedHash": "4b10d492b173f7b039fa93d3cf461b294bb9622983f40ab94232c54729386214",
+      "skillPath": "skills/databases-data/database-architecture/SKILL.md",
+      "source": "Emmraan/agent-skills",
+      "sourceType": "github"
+    },
+    "ddd-best-practices": {
+      "commit": "93eae4e16779e5d1d3c65e1a715d0afd678cafbe",
+      "computedHash": "68ddeb94a44bb497595be9bf95d524b1daf38b3133330b9785957c0df4825167",
+      "skillPath": "skills/ddd-best-practices/SKILL.md",
+      "source": "luckys/agent-skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "modern-web-guidance": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "refactoring-best-practices": {
+      "commit": "93eae4e16779e5d1d3c65e1a715d0afd678cafbe",
+      "computedHash": "33522ce1aa338e3c431446a66313ae94ac2ee7db67c1d47189e8295dc5937d30",
+      "skillPath": "skills/refactoring-best-practices/SKILL.md",
+      "source": "luckys/agent-skills",
+      "sourceType": "github"
+    },
+    "rest-api-best-practices": {
+      "commit": "93eae4e16779e5d1d3c65e1a715d0afd678cafbe",
+      "computedHash": "0c10cbc0af8a9377981148322ff369775b506bc764b0a7ae8a576fff12c638a3",
+      "skillPath": "skills/rest-api-best-practices/SKILL.md",
+      "source": "luckys/agent-skills",
+      "sourceType": "github"
+    },
+    "tdd-best-practices": {
+      "commit": "93eae4e16779e5d1d3c65e1a715d0afd678cafbe",
+      "computedHash": "62eb1ad7cdb546a71cdd768c7a1988d6275b83d51073eedf97434f6be6cf2b9c",
+      "skillPath": "skills/tdd-best-practices/SKILL.md",
+      "source": "luckys/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
