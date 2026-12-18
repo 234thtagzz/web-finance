@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance Management — Dokumentasi Brutalis</title>
+  <link rel="stylesheet" href="assets/css/brutalist.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <header class="page-header">
+      <h1 class="page-title">PERSONAL FINANCE<br>MANAGEMENT</h1>
+      <p class="page-subtitle">DOKUMENTASI RESMI — DESAIN UI BRUTALISME</p>
+    </header>
+
+    <section class="section">
+      <h2>APA ITU PROYEK INI?</h2>
+      <div class="brutal-card">
+        <p><strong>Personal Finance Management</strong> adalah aplikasi web manajemen keuangan pribadi full-stack terdekopling (monorepo).</p>
+        <p>Frontend: <strong>Next.js 16.5.3</strong> (port 3000) &nbsp;|&nbsp; Backend: <strong>Laravel 13.17 / PHP 8.3</strong> (port 8000) &nbsp;|&nbsp; Database: <strong>MySQL finance_db</strong></p>
+        <p class="text-red bold">STATUS: TAHAP INISIALISASI — FITUR KEUANGAN BELUM DIIMPLEMENTASIKAN</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>NAVIGASI DOKUMENTASI</h2>
+      <div class="nav-grid">
+        <div class="nav-item">
+          <h3>Getting Started</h3>
+          <a href="getting-started/introduction.md">Introduksi</a><br>
+          <a href="getting-started/prerequisites.md">Prasyarat</a><br>
+          <a href="getting-started/installation.md">Instalasi</a><br>
+          <a href="getting-started/environment-setup.md">Environment</a><br>
+          <a href="getting-started/first-run.md">First Run</a>
+        </div>
+        <div class="nav-item">
+          <h3>Arsitektur</h3>
+          <a href="architecture/overview.md">Overview</a><br>
+          <a href="architecture/system-context.md">C4 L1 Context</a><br>
+          <a href="architecture/container-architecture.md">C4 L2 Container</a><br>
+          <a href="architecture/component-architecture.md">C4 L3 Component</a><br>
+          <a href="architecture/data-flow.md">Data Flow</a><br>
+          <a href="architecture/authentication-flow.md">Auth Flow</a><br>
+          <a href="architecture/deployment.md">Deployment</a><br>
+          <a href="architecture/decisions/README.md">ADR</a>
+        </div>
+        <div class="nav-item">
+          <h3>API</h3>
+          <a href="api/README.md">Ringkasan API</a><br>
+          <a href="api/openapi.yaml">OpenAPI 3.1</a><br>
+          <a href="api/authentication.md">Autentikasi</a><br>
+          <a href="api/errors.md">Error &amp; Status</a><br>
+          <a href="api/conventions.md">Konvensi</a>
+        </div>
+        <div class="nav-item">
+          <h3>Database</h3>
+          <a href="database/overview.md">Overview</a><br>
+          <a href="database/schema.md">Skema &amp; ERD</a><br>
+          <a href="database/relationships.md">Relasi</a><br>
+          <a href="database/data-dictionary.md">Kamus Data</a><br>
+          <a href="database/migrations.md">Panduan Migration</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>PENGEMBANGAN</h2>
+      <div class="nav-grid">
+        <div class="nav-item">
+          <h3>Development</h3>
+          <a href="development/frontend.md">Frontend</a><br>
+          <a href="development/backend.md">Backend</a><br>
+          <a href="development/coding-standards.md">Standar Kode</a><br>
+          <a href="development/testing.md">Pengujian</a><br>
+          <a href="development/debugging.md">Debugging</a><br>
+          <a href="development/workflow.md">Workflow</a>
+        </div>
+        <div class="nav-item">
+          <h3>Fitur</h3>
+          <a href="features/overview.md">Overview</a><br>
+          <a href="features/authentication.md">Autentikasi</a><br>
+          <a href="features/dashboard.md">Dashboard</a><br>
+          <a href="features/transactions.md">Transaksi</a><br>
+          <a href="features/categories.md">Kategori</a><br>
+          <a href="features/budgeting.md">Anggaran</a>
+        </div>
+        <div class="nav-item">
+          <h3>Operasi &amp; Keamanan</h3>
+          <a href="operations/configuration.md">Konfigurasi</a><br>
+          <a href="operations/troubleshooting.md">Troubleshooting</a><br>
+          <a href="operations/backup-and-recovery.md">Backup</a><br>
+          <a href="operations/maintenance.md">Maintenance</a><br>
+          <a href="security/security-overview.md">Keamanan</a><br>
+          <a href="security/threat-model.md">Threat Model</a>
+        </div>
+        <div class="nav-item">
+          <h3>Proyek</h3>
+          <a href="project/requirements.md">Kebutuhan</a><br>
+          <a href="project/roadmap.md">Roadmap</a><br>
+          <a href="project/status.md">Status</a><br>
+          <a href="project/glossary.md">Glosarium</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>CEPAT MULAI</h2>
+      <div class="brutal-card ok">
+        <p><strong>Backend (di finance-backend/):</strong></p>
+        <pre>composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan serve</pre>
+        <p><strong>Frontend (di finance-frontend/):</strong></p>
+        <pre>npm install
+npm run dev</pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>PENTING DIBACA</h2>
+      <div class="brutal-card warn">
+        <p class="text-red bold">PROYEK MASIH TAHAP BOILERPLATE.</p>
+        <p>Hanya endpoint <code>GET /api/user</code> yang tersedia di backend. Fitur transaksi, kategori, dashboard, dan anggaran BELUM ada. Tidak ada klaim fitur yang tidak didukung source code.</p>
+      </div>
+    </section>
+
+    <footer class="brutal-footer">
+      <p>Dokumentasi dibangun dengan Desain UI Brutalisme &bull; Sumber kebenaran: source code aktual &bull; Bahasa: Indonesia</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

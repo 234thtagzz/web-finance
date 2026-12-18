@@ -8,6 +8,7 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/). Proyek belum
 
 - Dokumentasi proyek lengkap (commit `6586685`): overview, arsitektur, database, API, autentikasi, panduan frontend/backend, instalasi, fitur, keamanan, status, dan troubleshooting di `docs/`.
 - Refactor dokumentasi ke struktur Diátaxis (tutorial, how-to, referensi, penjelasan): `docs/getting-started/`, `docs/architecture/` (termasuk C4 dan ADR), `docs/api/` (termasuk `openapi.yaml` OpenAPI 3.1), `docs/database/`, `docs/development/`, `docs/features/`, `docs/operations/`, `docs/security/`, `docs/project/`.
+- Desain UI Brutalisme: `docs/assets/css/brutalist.css` (stylesheet mentah, kontras tinggi, border tebal, tipografi monospace), `docs/index.html` (portal dokumentasi brutalis), dan elemen HTML brutalis pada `README.md` root serta `docs/README.md`.
 - `CONTRIBUTING.md` dan `SECURITY.md` di root repository.
 
 ### Changed

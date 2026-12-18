@@ -1,8 +1,18 @@
-# Personal Finance Management
+# PERSONAL FINANCE MANAGEMENT
+
+<div style="border: 6px solid #000000; background: #ffffff; padding: 1.5rem; margin: 1rem 0; box-shadow: 8px 8px 0px #000000; font-family: 'Courier New', Courier, monospace;">
 
 Aplikasi web manajemen keuangan pribadi untuk mencatat pemasukan dan pengeluaran, mengelola kategori transaksi, memantau saldo, dan melihat laporan keuangan melalui dashboard interaktif.
 
-> **Status proyek:** tahap inisialisasi (boilerplate). Backend Laravel menyediakan satu endpoint API terproteksi (`GET /api/user`) dan frontend Next.js masih menampilkan halaman landing bawaan. Fitur manajemen keuangan inti (transaksi, kategori, dashboard, anggaran) belum diimplementasikan. Detailnya di [docs/project/status.md](./docs/project/status.md).
+<p style="margin-top: 1rem; color: #ff0000; font-weight: 900; text-transform: uppercase; border: 3px solid #ff0000; padding: 0.5rem; display: inline-block;">
+STATUS: TAHAP INISIALISASI (BOILERPLATE) — FITUR KEUANGAN BELUM DIIMPLEMENTASIKAN
+</p>
+
+<p style="margin-top: 1rem; font-size: 0.9rem;">
+Backend Laravel menyediakan satu endpoint API terproteksi (`GET /api/user`) dan frontend Next.js masih menampilkan halaman landing bawaan. Detailnya di [docs/project/status.md](./docs/project/status.md).
+</p>
+
+</div>
 
 ## Fitur Utama (Rencana Produk)
 
@@ -97,6 +107,8 @@ Backend: `php artisan test` (PHPUnit, database SQLite `:memory:`). Frontend saat
 ## Dokumentasi
 
 Indeks lengkap per kategori Diátaxis: [docs/README.md](./docs/README.md).
+
+Portal dokumentasi dengan desain UI Brutalisme: [docs/index.html](./docs/index.html) (halaman web mentah, kontras tinggi, border tebal).
 
 - Tutorial: [getting-started](./docs/getting-started/introduction.md)
 - How-to: [development](./docs/development/workflow.md), [operations](./docs/operations/troubleshooting.md)
