@@ -1,0 +1,26 @@
+{
+  "name": "web-finance",
+  "version": "1.0.0",
+  "description": "<div style=\"border: 6px solid #000000; background: #ffffff; padding: 1.5rem; margin: 1rem 0; box-shadow: 8px 8px 0px #000000; font-family: 'Courier New', Courier, monospace;\">",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "concurrently -n API,WEB -c blue,green \"cd finance-backend && php artisan serve\" \"cd finance-frontend && npm run dev\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/234thtagzz/web-finance.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/234thtagzz/web-finance/issues"
+  },
+  "homepage": "https://github.com/234thtagzz/web-finance#readme",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

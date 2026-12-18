@@ -21,11 +21,18 @@
       "source": "luckys/agent-skills",
       "sourceType": "github"
     },
+    "design-taste-frontend": {
+      "commit": "b024bbfe72da1573eb0839a4c42a68150e4292a5",
+      "computedHash": "5bae376ee5e7e5026b273aaaebd46534e4df4ba5883f6f96e938f9b068a0ac88",
+      "skillPath": "bundled-skills/design-taste-frontend/SKILL.md",
+      "source": "FrancoStino/opencode-skills-collection",
+      "sourceType": "github"
+    },
     "frontend-design": {
-      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "commit": "cf58d3857424853f2307c92566c48cdd314c2c12",
+      "computedHash": "710aba8e87cc6f77fdc672c82d26c54c01e4332305d56f17ca3d27bdf627438c",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "source": "anthropics/skills",
+      "source": "nexu-io/open-design",
       "sourceType": "github"
     },
     "modern-web-guidance": {
@@ -33,6 +40,13 @@
       "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "neobrutalism": {
+      "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+      "computedHash": "c7d5049890f941f0f84897b2fbd3562f6f865c51dd97be00bbc3d2405b8f6ff8",
+      "skillPath": "skills/neobrutalism/SKILL.md",
+      "source": "bergside/awesome-design-skills",
       "sourceType": "github"
     },
     "refactoring-best-practices": {
