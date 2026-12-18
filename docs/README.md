@@ -1,63 +1,59 @@
-# Dokumentasi Proyek Personal Finance Management
+# Indeks Dokumentasi
 
-Selamat datang di dokumentasi resmi proyek **Personal Finance Management**. Dokumentasi ini ditulis berdasarkan hasil inspeksi terhadap source code aktual yang ada di repository `web-finance`.
+Dokumentasi proyek Personal Finance Management disusun mengikuti kerangka [Diátaxis](https://diataxis.fr/): tutorial (belajar), panduan how-to (menyelesaikan tugas), referensi teknis (fakta presisi), dan penjelasan (konsep & keputusan). Seluruh isi ditulis dalam Bahasa Indonesia dan diverifikasi terhadap source code aktual.
 
-## Tujuan Dokumentasi
+> Ingat: proyek masih tahap inisialisasi. Hanya `GET /api/user` yang tersedia sebagai API; fitur keuangan belum diimplementasikan. Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber kebenaran status.
 
-Dokumentasi ini bertujuan sebagai:
+## Tutorial — Belajar & Memulai
 
-1. Dokumentasi resmi proyek.
-2. Panduan bagi developer baru untuk memahami dan menjalankan proyek.
-3. Referensi arsitektur sistem.
-4. Referensi database dan API.
-5. Panduan pengembangan dan pemeliharaan aplikasi.
-6. Dokumentasi akademik untuk kebutuhan tugas akhir.
+| Dokumen | Isi |
+|---|---|
+| [getting-started/introduction.md](./getting-started/introduction.md) | Pengenalan proyek dan peta dokumentasi |
+| [getting-started/prerequisites.md](./getting-started/prerequisites.md) | Perangkat lunak yang wajib ada |
+| [getting-started/installation.md](./getting-started/installation.md) | Instalasi langkah demi langkah (Windows/Laragon) |
+| [getting-started/environment-setup.md](./getting-started/environment-setup.md) | Konfigurasi `.env` backend & frontend |
+| [getting-started/first-run.md](./getting-started/first-run.md) | Menjalankan pertama kali dan verifikasi koneksi |
 
-> **Peringatan:** Dokumentasi ini mencerminkan **implementasi aktual source code**, bukan spesifikasi awal yang mungkin telah berubah. Beberapa fitur yang tercantum dalam spesifikasi awal belum diimplementasikan. Lihat [PROJECT_STATUS.md](./PROJECT_STATUS.md) untuk detail.
+## How-to — Menyelesaikan Tugas Spesifik
 
-## Struktur Dokumen
+| Dokumen | Isi |
+|---|---|
+| [development/workflow.md](./development/workflow.md) | Workflow monorepo dan Git |
+| [development/debugging.md](./development/debugging.md) | Strategi debugging frontend/backend |
+| [operations/troubleshooting.md](./operations/troubleshooting.md) | Solusi masalah umum |
+| [operations/backup-and-recovery.md](./operations/backup-and-recovery.md) | Backup & pemulihan database |
+| [database/migrations.md](./database/migrations.md) | Membuat dan menjalankan migration |
 
-| File | Deskripsi |
-|------|-----------|
-| [PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md) | Latar belakang, tujuan, target pengguna, dan ruang lingkup aplikasi |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Arsitektur sistem, diagram komponen, dan alur data |
-| [DATABASE.md](./DATABASE.md) | Struktur database MySQL, tabel, kolom, dan ERD |
-| [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) | Referensi lengkap REST API endpoint |
-| [AUTHENTICATION.md](./AUTHENTICATION.md) | Mekanisme autentikasi, Sanctum, dan token |
-| [FRONTEND_GUIDE.md](./FRONTEND_GUIDE.md) | Panduan pengembangan frontend Next.js |
-| [BACKEND_GUIDE.md](./BACKEND_GUIDE.md) | Panduan pengembangan backend Laravel |
-| [INSTALLATION.md](./INSTALLATION.md) | Panduan instalasi langkah demi langkah |
-| [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) | Panduan pengembangan dan pemeliharaan |
-| [FEATURES.md](./FEATURES.md) | Daftar fitur dan status implementasi |
-| [SECURITY.md](./SECURITY.md) | Dokumentasi keamanan dan rekomendasi |
-| [PROJECT_STATUS.md](./PROJECT_STATUS.md) | Status pengembangan berdasarkan source code |
-| [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) | Pemecahan masalah umum |
+## Referensi Teknis
 
-## Navigasi Cepat
+| Dokumen | Isi |
+|---|---|
+| [api/README.md](./api/README.md) | Ringkasan API & cara membaca spesifikasi |
+| [api/openapi.yaml](./api/openapi.yaml) | Spesifikasi OpenAPI 3.1 (hanya endpoint aktual) |
+| [api/errors.md](./api/errors.md) | Format error & kode status |
+| [api/conventions.md](./api/conventions.md) | Konvensi request/response |
+| [database/data-dictionary.md](./database/data-dictionary.md) | Kamus data per tabel/kolom |
+| [database/schema.md](./database/schema.md) | Skema aktual + ERD aktual |
+| [operations/configuration.md](./operations/configuration.md) | Referensi variabel environment & konfigurasi |
 
-```
-README.md (root)
-  └── docs/
-      ├── README.md (file ini)
-      ├── PROJECT_OVERVIEW.md
-      ├── ARCHITECTURE.md
-      ├── DATABASE.md
-      ├── API_DOCUMENTATION.md
-      ├── AUTHENTICATION.md
-      ├── FRONTEND_GUIDE.md
-      ├── BACKEND_GUIDE.md
-      ├── INSTALLATION.md
-      ├── DEVELOPMENT_GUIDE.md
-      ├── FEATURES.md
-      ├── SECURITY.md
-      ├── PROJECT_STATUS.md
-      └── TROUBLESHOOTING.md
-```
+## Penjelasan — Konsep & Arsitektur
 
-## Kontribusi
+| Dokumen | Isi |
+|---|---|
+| [architecture/overview.md](./architecture/overview.md) | Gambaran arsitektur & batas sistem |
+| [architecture/system-context.md](./architecture/system-context.md) | C4 Level 1 — System Context |
+| [architecture/container-architecture.md](./architecture/container-architecture.md) | C4 Level 2 — Container |
+| [architecture/component-architecture.md](./architecture/component-architecture.md) | C4 Level 3 — Component |
+| [architecture/data-flow.md](./architecture/data-flow.md) | Alur data & lifecycle request |
+| [architecture/authentication-flow.md](./architecture/authentication-flow.md) | Alur autentikasi Sanctum (diagram dinamis) |
+| [architecture/deployment.md](./architecture/deployment.md) | Asumsi deployment |
+| [architecture/decisions/README.md](./architecture/decisions/README.md) | Architecture Decision Records |
 
-Untuk kontribusi, silakan baca [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) dan [INSTALLATION.md](./INSTALLATION.md) terlebih dahulu.
+## Area Tematik
 
-## Lisensi
-
-Proyek ini dikembangkan untuk keperluan pengelolaan keuangan pribadi dan dokumentasi akademik.
+| Area | Isi |
+|---|---|
+| [development/](./development/frontend.md) | Panduan frontend, backend, standar kode, pengujian |
+| [features/](./features/overview.md) | Daftar fitur & status per modul |
+| [security/](./security/security-overview.md) | Keamanan, otorisasi, perlindungan data, threat model |
+| [project/](./project/requirements.md) | Kebutuhan, roadmap, status, glosarium |

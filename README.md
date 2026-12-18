@@ -1,185 +1,116 @@
 # Personal Finance Management
 
-Website manajemen keuangan pribadi untuk membantu pengguna mengelola pemasukan (income), pengeluaran (expense), kategori transaksi, saldo, dan laporan keuangan melalui dashboard interaktif.
+Aplikasi web manajemen keuangan pribadi untuk mencatat pemasukan dan pengeluaran, mengelola kategori transaksi, memantau saldo, dan melihat laporan keuangan melalui dashboard interaktif.
 
-## Deskripsi Singkat
+> **Status proyek:** tahap inisialisasi (boilerplate). Backend Laravel menyediakan satu endpoint API terproteksi (`GET /api/user`) dan frontend Next.js masih menampilkan halaman landing bawaan. Fitur manajemen keuangan inti (transaksi, kategori, dashboard, anggaran) belum diimplementasikan. Detailnya di [docs/project/status.md](./docs/project/status.md).
 
-Aplikasi manajemen keuangan pribadi berbasis full-stack decoupled monorepo. Frontend dibangun dengan Next.js (App Router) dan backend dengan Laravel REST API. Komunikasi antar lapisan melalui HTTP REST API dengan autentikasi Bearer Token menggunakan Laravel Sanctum.
+## Fitur Utama (Rencana Produk)
 
-> **Catatan Penting:** Implementasi saat ini masih dalam tahap inisialisasi (boilerplate). Backend hanya menyediakan endpoint autentikasi dasar (`GET /user` dengan middleware `auth:sanctum`) dan frontend hanya menampilkan halaman landing default Next.js. Fitur manajemen keuangan (transaksi, kategori, dashboard, dll.) belum diimplementasikan. Lihat [docs/PROJECT_STATUS.md](./docs/PROJECT_STATUS.md) untuk detail status implementasi.
+| Fitur | Status |
+|---|---|
+| Autentikasi pengguna (Sanctum Bearer Token) | Konfigurasi tersedia, endpoint terbatas |
+| Manajemen pemasukan & pengeluaran | Belum diimplementasikan |
+| Manajemen kategori transaksi | Belum diimplementasikan |
+| Dashboard & ringkasan saldo | Belum diimplementasikan |
+| Grafik keuangan bulanan | Belum diimplementasikan |
+| Anggaran (budgeting) & ekspor laporan | Belum diimplementasikan |
 
-## Fitur Utama
+## Teknologi
 
-- Autentikasi pengguna (registrasi, login, logout) — *backend only, endpoint terbatas*
-- Manajemen profil pengguna — *terbatas pada endpoint `/user`*
-- Manajemen pemasukan dan pengeluaran — *belum diimplementasikan*
-- Manajemen kategori transaksi — *belum diimplementasikan*
-- Dashboard dan laporan keuangan — *belum diimplementasikan*
-
-## Technology Stack
-
-| Layer | Teknologi | Versi |
-|-------|-----------|-------|
-| Frontend | Next.js (App Router) | 16.5.3 |
-| Frontend | React | 19.3.1 |
-| Frontend | TypeScript | ^5 |
-| Frontend | Tailwind CSS | 4.3.3 |
-| Frontend | Axios | ^1.22.0 |
-| Frontend | Lucide React | ^1.94.0 |
-| Frontend | Recharts | ^3.11.3 |
-| Backend | Laravel Framework | ^13.17 |
-| Backend | PHP | 8.3 |
-| Backend | Laravel Sanctum | ^4.0 |
-| Database | MySQL | `finance_db` (dikonfigurasi, belum dibuat) |
-| Cache/Queue | SQLite (default dev) | — |
+| Layer | Teknologi | Versi (`package.json`/`composer.json`) |
+|---|---|---|
+| Frontend | Next.js (App Router), React, TypeScript | Next.js 16.5.3, React 19.3.1, TS ^5 |
+| Styling | Tailwind CSS | 4.3.3 |
+| Backend | Laravel, PHP | ^13.17, ^8.3 |
+| Auth API | Laravel Sanctum | ^4.0 |
+| Database | MySQL (`finance_db`), SQLite untuk development bawaan | — |
+| Library frontend terpasang (belum dipakai) | Axios, Lucide React, Recharts | ^1.22.0, ^1.94.0, ^3.11.3 |
 
 ## Arsitektur Singkat
 
-Proyek menggunakan arsitektur **Full-Stack Decoupled Monorepo**:
+Monorepo terdekopling (decoupled monorepo): `finance-frontend/` (Next.js, port 3000) berkomunikasi dengan `finance-backend/` (Laravel REST API, port 8000) melalui HTTP/JSON dengan Bearer Token. Penjelasan lengkap: [docs/architecture/overview.md](./docs/architecture/overview.md).
 
-- `finance-frontend/` — Next.js App Router, berjalan di `http://localhost:3000`
-- `finance-backend/` — Laravel REST API, berjalan di `http://localhost:8000`
-- Komunikasi melalui HTTP REST API (JSON), autentikasi Bearer Token via Laravel Sanctum
-- CORS dikonfigurasi untuk mengizinkan akses dari `http://localhost:3000`
+```mermaid
+flowchart LR
+    U[Pengguna] --> FE[Frontend<br/>Next.js :3000]
+    FE -->|"REST API + Bearer Token"| BE[Backend<br/>Laravel :8000]
+    BE --> DB[(MySQL<br/>finance_db)]
+```
 
-## Struktur Monorepo
+## Struktur Repository
 
 ```text
 web-finance/
-├── finance-frontend/    # Next.js Frontend (App Router)
-├── finance-backend/     # Laravel REST API Backend
-├── docs/                # Dokumentasi proyek
-├── README.md            # Dokumentasi utama (file ini)
-├── AGENTS.md            # Panduan agent AI proyek
-└── skills-lock.json     # Konfigurasi skills
+├── finance-frontend/   # Next.js App Router
+├── finance-backend/    # Laravel REST API
+├── docs/               # Dokumentasi (Diátaxis)
+├── README.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+└── SECURITY.md
 ```
 
-## Prasyarat Instalasi
+## Prasyarat
 
-Sebelum menjalankan proyek, pastikan perangkat lunak berikut terinstal:
+PHP 8.3+, Composer, Node.js 20+, dan MySQL (mis. Laragon di Windows). Detail: [docs/getting-started/prerequisites.md](./docs/getting-started/prerequisites.md).
 
-- **PHP** 8.3+
-- **Composer** (dependency manager PHP)
-- **Node.js** 20+ dan **npm** (atau yarn/pnpm/bun)
-- **MySQL** (untuk database production/development, contoh: Laragon di Windows)
+## Quick Start
 
-## Cara Menjalankan
-
-### Backend (Laravel)
-
-Dari direktori `finance-backend/`:
+Backend (dari `finance-backend/`):
 
 ```bash
-# 1. Instal dependency PHP
 composer install
-
-# 2. Salin contoh environment (jika .env.example tersedia)
-cp .env.example .env
-# atau buat file .env secara manual
-
-# 3. Generate application key
+cp .env.example .env        # sesuaikan DB_* untuk MySQL
 php artisan key:generate
-
-# 4. Konfigurasi database di file .env (DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD)
-
-# 5. Jalankan migration
 php artisan migrate
-
-# 6. Jalankan development server
-php artisan serve
+php artisan serve           # http://localhost:8000
 ```
 
-Backend akan berjalan di `http://localhost:8000`.
-
-### Frontend (Next.js)
-
-Dari direktori `finance-frontend/`:
+Frontend (dari `finance-frontend/`):
 
 ```bash
-# 1. Instal dependency Node.js
 npm install
-
-# 2. Buat file .env.local jika diperlukan
-# (tidak ada .env.example, buat sesuai kebutuhan)
-
-# 3. Jalankan development server
-npm run dev
+npm run dev                 # http://localhost:3000
 ```
 
-Frontend akan berjalan di `http://localhost:3000`.
+Panduan lengkap: [docs/getting-started/installation.md](./docs/getting-started/installation.md) dan [environment-setup.md](./docs/getting-started/environment-setup.md).
 
-### Verifikasi Koneksi
+## Environment
 
-1. Pastikan backend berjalan di `http://localhost:8000`
-2. Pastikan frontend berjalan di `http://localhost:3000`
-3. Buka `http://localhost:3000` di browser
-4. Coba akses endpoint backend: `http://localhost:8000/api/user` (memerlukan autentikasi)
+Variabel utama backend: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Frontend: `NEXT_PUBLIC_API_URL`. Daftar lengkap di [docs/operations/configuration.md](./docs/operations/configuration.md). Jangan pernah meng-commit berkas `.env`.
 
-## Konfigurasi Database
+## Database
 
-Nama database yang ditargetkan: `finance_db`
+Database target: MySQL `finance_db` (dibuat manual). Template `.env.example` bawaan Laravel memakai SQLite, jadi ubah `DB_CONNECTION=mysql` dan `DB_*` di `.env` sebelum migration. Skema aktual (9 tabel bawaan Laravel): [docs/database/schema.md](./docs/database/schema.md).
 
-Konfigurasi database ada di `finance-backend/config/database.php` dan diatur melalui environment variable di file `.env`:
+## Perintah Pengembangan
 
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=finance_db
-DB_USERNAME=root
-DB_PASSWORD=
-```
+| Aplikasi | Perintah | Fungsi |
+|---|---|---|
+| Frontend | `npm run dev` / `npm run build` / `npm run start` / `npm run lint` | Dev server, build, production server, lint |
+| Backend | `php artisan serve` / `php artisan migrate` / `php artisan test` | Dev server, migration, test |
 
-> Default Laravel menggunakan SQLite (`database/database.sqlite`) untuk development. Ubah ke MySQL melalui `.env` jika diperlukan.
+## Pengujian
 
-## Environment Variables yang Diperlukan
+Backend: `php artisan test` (PHPUnit, database SQLite `:memory:`). Frontend saat ini hanya menyediakan `npm run lint`; belum ada test frontend. Lihat [docs/development/testing.md](./docs/development/testing.md).
 
-### Backend (`.env` di `finance-backend/`)
+## Dokumentasi
 
-| Variabel | Deskripsi | Contoh |
-|----------|-----------|--------|
-| `APP_NAME` | Nama aplikasi | `Personal Finance` |
-| `APP_ENV` | Environment | `local` |
-| `APP_DEBUG` | Debug mode | `true` |
-| `APP_URL` | URL aplikasi | `http://localhost:8000` |
-| `DB_CONNECTION` | Driver database | `mysql` |
-| `DB_HOST` | Host database | `127.0.0.1` |
-| `DB_PORT` | Port database | `3306` |
-| `DB_DATABASE` | Nama database | `finance_db` |
-| `DB_USERNAME` | Username database | `root` |
-| `DB_PASSWORD` | Password database | *(kosong untuk dev lokal)* |
-| `SANCTUM_STATEFUL_DOMAINS` | Domain stateful Sanctum | `localhost,localhost:3000` |
-| `FRONTEND_URL` | URL frontend | `http://localhost:3000` |
+Indeks lengkap per kategori Diátaxis: [docs/README.md](./docs/README.md).
 
-### Frontend (`.env.local` di `finance-frontend/`)
+- Tutorial: [getting-started](./docs/getting-started/introduction.md)
+- How-to: [development](./docs/development/workflow.md), [operations](./docs/operations/troubleshooting.md)
+- Referensi teknis: [api](./docs/api/README.md) (`openapi.yaml`), [database](./docs/database/data-dictionary.md)
+- Penjelasan: [architecture](./docs/architecture/overview.md), [security](./docs/security/security-overview.md)
 
-| Variabel | Deskripsi | Contoh |
-|----------|-----------|--------|
-| `NEXT_PUBLIC_API_URL` | URL backend API | `http://localhost:8000/api` |
+## Kontribusi
 
-## Navigasi Dokumentasi
+Baca [CONTRIBUTING.md](./CONTRIBUTING.md) untuk standar branch, commit, dan pull request.
 
-| Dokumen | Deskripsi |
-|---------|-----------|
-| [docs/README.md](./docs/README.md) | Panduan navigasi dokumentasi |
-| [docs/PROJECT_OVERVIEW.md](./docs/PROJECT_OVERVIEW.md) | Latar belakang, tujuan, dan ruang lingkup proyek |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Arsitektur sistem dan diagram |
-| [docs/DATABASE.md](./docs/DATABASE.md) | Struktur database MySQL dan ERD |
-| [docs/API_DOCUMENTATION.md](./docs/API_DOCUMENTATION.md) | Referensi REST API |
-| [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md) | Mekanisme autentikasi dan Sanctum |
-| [docs/FRONTEND_GUIDE.md](./docs/FRONTEND_GUIDE.md) | Panduan pengembangan frontend |
-| [docs/BACKEND_GUIDE.md](./docs/BACKEND_GUIDE.md) | Panduan pengembangan backend |
-| [docs/INSTALLATION.md](./docs/INSTALLATION.md) | Panduan instalasi lengkap |
-| [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) | Panduan pengembangan dan pemeliharaan |
-| [docs/FEATURES.md](./docs/FEATURES.md) | Daftar fitur dan status implementasi |
-| [docs/SECURITY.md](./docs/SECURITY.md) | Dokumentasi keamanan |
-| [docs/PROJECT_STATUS.md](./docs/PROJECT_STATUS.md) | Status pengembangan proyek |
-| [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) | Pemecahan masalah umum |
+## Pelaporan Keamanan
 
-## Status Pengembangan
-
-Proyek masih dalam tahap **inisialisasi / boilerplate**. Fitur manajemen keuangan inti belum diimplementasikan. Lihat [docs/PROJECT_STATUS.md](./docs/PROJECT_STATUS.md) untuk detail lengkap.
+Jangan laporkan kerentanan melalui issue publik. Ikuti [SECURITY.md](./SECURITY.md).
 
 ## Lisensi
 
-Proyek ini dikembangkan untuk keperluan pengelolaan keuangan pribadi dan dokumentasi akademik.
+Belum ada berkas `LICENSE` di repository ini. Seluruh hak dilindungi kecuali dinyatakan lain oleh pemilik proyek.
