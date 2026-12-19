@@ -1,174 +1,64 @@
 openapi: 3.1.0
 info:
   title: Personal Finance Management API
-  version: 0.2.0
+  version: 0.1.0
   description: |
     REST API Personal Finance Management (backend Laravel dalam monorepo web-finance).
 
-    Spesifikasi ini hanya mendokumentasikan endpoint yang benar-benar terdaftar
-    di `finance-backend/routes/api.php`. Fase 1 menyediakan autentikasi
-    (register, login, logout, profil pengguna). Endpoint transaksi, kategori,
-    dashboard, dan budgeting BELUM diimplementasikan dan tidak tercantum di sini.
+    Spesifikasi ini hanya mendokumentasikan endpoint yang **benar-benar tersedia**
+    di `finance-backend/routes/api.php`. Saat ini hanya tersedia
+    `GET /api/user`.
 
-    Aplikasi web memakai route handler Next.js (`/api/auth/*`) sebagai lapisan BFF:
-    browser tidak pernah menerima token Sanctum; token disimpan di cookie HttpOnly
-    oleh server Next.js dan dikirim server-ke-server sebagai Bearer Token ke API ini.
+    Endpoint berikut adalah **rencana produk** (belum diimplementasikan) dan
+    sengaja **tidak tercantum** di sini:
+    - Autentikasi: `POST /api/register`, `POST /api/login`, `POST /api/logout`
+    - Periode uang saku: `/api/periods*`
+    - Kategori: `/api/categories*`
+    - Transaksi: `/api/transactions*`
+    - Budget: `/api/budgets*`
 servers:
   - url: http://localhost:8000
     description: Development lokal (php artisan serve)
 tags:
-  - name: Auth
-    description: Registrasi, login, dan logout penerbit token Sanctum.
   - name: User
-    description: Profil pengguna terautentikasi.
+    description: Endpoint profil pengguna terautentikasi.
 paths:
-  /api/register:
-    post:
-      tags:
-        - Auth
-      summary: Registrasi pengguna baru
-      description: |
-        Membuat akun baru lalu langsung menerbitkan Personal Access Token Sanctum.
-        Nama di-trim dan email dinormalisasi (trim + lowercase) sebelum validasi.
-        Rate limit: 10 permintaan per menit per IP (`throttle:register`).
-      operationId: register
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RegisterRequest'
-            example:
-              name: Budi Santoso
-              email: budi@example.com
-              password: rahasia123
-              password_confirmation: rahasia123
-      responses:
-        '201':
-          description: Akun berhasil dibuat dan token diterbitkan.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthResponse'
-              example:
-                message: Registrasi berhasil.
-                data:
-                  user:
-                    id: 1
-                    name: Budi Santoso
-                    email: budi@example.com
-                    email_verified_at: null
-                    created_at: '2026-12-18T10:00:00.000000Z'
-                    updated_at: '2026-12-18T10:00:00.000000Z'
-                  token: 1|plain-text-token
-                  token_type: Bearer
-                  expires_in: 86400
-                  expires_at: '2026-12-19T10:00:00.000000Z'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-  /api/login:
-    post:
-      tags:
-        - Auth
-      summary: Login dan terbitkan token
-      description: |
-        Memvalidasi email dan kata sandi lalu menerbitkan Personal Access Token
-        baru dengan kedaluwarsa sesuai `config/sanctum.php` (`expiration`, dalam menit,
-        dapat diatur lewat env `SANCTUM_EXPIRATION`). Email dinormalisasi (trim + lowercase).
-
-        Rate limit: 10 permintaan per menit per kombinasi email+IP dan 30 permintaan
-        per menit per IP (`throttle:login`). Kegagalan kredensial selalu memakai pesan
-        generik yang sama dan tidak membedakan email tidak terdaftar vs kata sandi salah.
-      operationId: login
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginRequest'
-            example:
-              email: budi@example.com
-              password: rahasia123
-      responses:
-        '200':
-          description: Login berhasil dan token diterbitkan.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthResponse'
-              example:
-                message: Login berhasil.
-                data:
-                  user:
-                    id: 1
-                    name: Budi Santoso
-                    email: budi@example.com
-                    email_verified_at: null
-                    created_at: '2026-12-18T10:00:00.000000Z'
-                    updated_at: '2026-12-18T10:00:00.000000Z'
-                  token: 2|plain-text-token
-                  token_type: Bearer
-                  expires_in: 86400
-                  expires_at: '2026-12-19T10:00:00.000000Z'
-        '401':
-          $ref: '#/components/responses/InvalidCredentials'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-  /api/logout:
-    post:
-      tags:
-        - Auth
-      summary: Logout dan cabut token saat ini
-      description: |
-        Menghapus Personal Access Token yang dipakai pada request ini. Token lain
-        milik pengguna yang sama (mis. sesi di perangkat lain) tidak ikut dicabut.
-      operationId: logout
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Token saat ini berhasil dicabut.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MessageResponse'
-              example:
-                message: Logout berhasil.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
   /api/user:
     get:
       tags:
         - User
       summary: Profil pengguna terautentikasi
       description: |
-        Mengembalikan profil pengguna pemilik Bearer Token Sanctum. Dirender oleh
-        `App\Http\Resources\UserResource` sehingga `password` dan `remember_token`
-        tidak pernah disertakan.
+        Mengembalikan model User yang sedang login, berdasarkan Bearer
+        Token Sanctum pada header Authorization. Didefinisikan sebagai
+        route closure di `routes/api.php`
+        (`return $request->user();`) dengan middleware `auth:sanctum`.
+        Kolom `password` dan `remember_token` tidak pernah disertakan
+        karena didefinisikan sebagai `$hidden` pada `App\Models\User`.
       operationId: getAuthenticatedUser
       security:
         - bearerAuth: []
+      parameters: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "null"
       responses:
         '200':
           description: Profil pengguna terautentikasi.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
+                $ref: '#/components/schemas/User'
               example:
-                data:
-                  id: 1
-                  name: Budi Santoso
-                  email: budi@example.com
-                  email_verified_at: null
-                  created_at: '2026-12-18T10:00:00.000000Z'
-                  updated_at: '2026-12-18T10:00:00.000000Z'
+                id: 1
+                name: Test User
+                email: test@example.com
+                email_verified_at: null
+                created_at: '2026-12-18T10:00:00.000000Z'
+                updated_at: '2026-12-18T10:00:00.000000Z'
         '401':
           $ref: '#/components/responses/Unauthorized'
 components:
@@ -177,10 +67,11 @@ components:
       type: http
       scheme: bearer
       description: |
-        Personal Access Token Laravel Sanctum yang diterbitkan oleh
-        `POST /api/register` atau `POST /api/login`. Sertakan sebagai header
-        `Authorization: Bearer <token>`. Token disimpan ter-hash pada tabel
-        `personal_access_tokens` dan kedaluwarsa sesuai `expires_at`.
+        Personal Access Token Laravel Sanctum. Sertakan sebagai header
+        `Authorization: Bearer <token>` pada setiap request terproteksi.
+        Konfigurasi: `stateful` domains pada `config/sanctum.php`,
+        guard `web`; token disimpan (ter-hash) pada tabel
+        `personal_access_tokens`.
   schemas:
     User:
       type: object
@@ -201,12 +92,12 @@ components:
         name:
           type: string
           description: Nama lengkap pengguna (kolom `users.name`).
-          example: Budi Santoso
+          example: Test User
         email:
           type: string
           format: email
           description: Alamat email unik pengguna (kolom `users.email`, UNIQUE).
-          example: budi@example.com
+          example: test@example.com
         email_verified_at:
           type: ["string", "null"]
           format: date-time
@@ -217,114 +108,6 @@ components:
         updated_at:
           type: ["string", "null"]
           format: date-time
-    RegisterRequest:
-      type: object
-      additionalProperties: false
-      required:
-        - name
-        - email
-        - password
-        - password_confirmation
-      properties:
-        name:
-          type: string
-          minLength: 2
-          maxLength: 255
-          description: Nama lengkap; spasi di awal/akhir dipangkas.
-          example: Budi Santoso
-        email:
-          type: string
-          format: email
-          maxLength: 255
-          description: Email unik; dinormalisasi menjadi huruf kecil.
-          example: budi@example.com
-        password:
-          type: string
-          minLength: 8
-          description: Minimal 8 karakter, mengandung huruf dan angka, serta cocok dengan `password_confirmation`.
-          format: password
-        password_confirmation:
-          type: string
-          description: Harus sama persis dengan `password`.
-          format: password
-    LoginRequest:
-      type: object
-      additionalProperties: false
-      required:
-        - email
-        - password
-      properties:
-        email:
-          type: string
-          format: email
-          maxLength: 255
-          example: budi@example.com
-        password:
-          type: string
-          format: password
-    AuthToken:
-      type: object
-      additionalProperties: false
-      required:
-        - token
-        - token_type
-        - expires_in
-        - expires_at
-      properties:
-        token:
-          type: string
-          description: Personal Access Token Sanctum; hanya dikembalikan sekali pada respons penerbitan.
-          example: 1|plain-text-token
-        token_type:
-          type: string
-          const: Bearer
-          example: Bearer
-        expires_in:
-          type: ["integer", "null"]
-          description: Sisa masa berlaku token dalam detik (null bila `SANCTUM_EXPIRATION<=0`).
-          example: 86400
-        expires_at:
-          type: ["string", "null"]
-          format: date-time
-          description: Waktu kedaluwarsa token (null bila `SANCTUM_EXPIRATION<=0`).
-          example: '2026-12-19T10:00:00.000000Z'
-    AuthResponse:
-      type: object
-      additionalProperties: false
-      required:
-        - message
-        - data
-      properties:
-        message:
-          type: string
-          example: Login berhasil.
-        data:
-          allOf:
-            - type: object
-              additionalProperties: false
-              required:
-                - user
-              properties:
-                user:
-                  $ref: '#/components/schemas/User'
-            - $ref: '#/components/schemas/AuthToken'
-    UserResponse:
-      type: object
-      additionalProperties: false
-      required:
-        - data
-      properties:
-        data:
-          $ref: '#/components/schemas/User'
-    MessageResponse:
-      type: object
-      additionalProperties: false
-      required:
-        - message
-      properties:
-        message:
-          type: string
-          example: Logout berhasil.
     Error:
       type: object
       additionalProperties: true
@@ -333,26 +116,12 @@ components:
       properties:
         message:
           type: string
-          description: Pesan error berbahasa Indonesia.
-          example: Email atau kata sandi salah.
+          description: Pesan error dari Laravel.
+          example: Unauthenticated.
         code:
           type: string
-          description: Kode error mesin untuk autentikasi/validasi/rate limit.
-          examples:
-            - UNAUTHENTICATED
-            - INVALID_CREDENTIALS
-            - VALIDATION_ERROR
-            - TOO_MANY_REQUESTS
-        errors:
-          type: object
-          description: Peta field ke daftar pesan validasi (hanya pada `422`).
-          additionalProperties:
-            type: array
-            items:
-              type: string
-          example:
-            email:
-              - Email sudah terdaftar.
+          description: Kode error mesin.
+          example: UNAUTHENTICATED
   responses:
     Unauthorized:
       description: Token tidak ada, tidak valid, atau kedaluwarsa.
@@ -361,46 +130,5 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
           example:
-            message: Sesi tidak valid atau telah berakhir.
+            message: Unauthenticated.
             code: UNAUTHENTICATED
-    InvalidCredentials:
-      description: Email atau kata sandi salah (pesan generik, tidak membedakan penyebabnya).
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            message: Email atau kata sandi salah.
-            code: INVALID_CREDENTIALS
-    ValidationError:
-      description: Input tidak lolos validasi Form Request.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            message: Email sudah terdaftar.
-            code: VALIDATION_ERROR
-            errors:
-              email:
-                - Email sudah terdaftar.
-    TooManyRequests:
-      description: Melebihi batas laju permintaan.
-      headers:
-        Retry-After:
-          description: Detik sampai permintaan berikutnya diizinkan.
-          schema:
-            type: integer
-        X-RateLimit-Limit:
-          schema:
-            type: integer
-        X-RateLimit-Remaining:
-          schema:
-            type: integer
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            message: Terlalu banyak percobaan. Silakan coba lagi nanti.
-            code: TOO_MANY_REQUESTS

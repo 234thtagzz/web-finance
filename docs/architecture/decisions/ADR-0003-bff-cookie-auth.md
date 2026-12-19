@@ -1,8 +1,9 @@
 # ADR-0003: Autentikasi Sanctum melalui BFF Next.js dengan Cookie HttpOnly
 
-- **Status:** Accepted
+- **Status:** Proposed
 - **Tanggal:** 2026-12-18
-- **Pengambil keputusan:** Implementasi Fase 1 (mengikuti preferensi arsitektur yang dinyatakan eksplisit untuk proyek)
+- **Pengambil keputusan:** (belum ada — direncanaan)
+- **Catatan:** BFF Next.js dengan cookie HttpOnly **belum diimplementasikan**; frontend saat ini hanya halaman landing bawaan, tanpa route handler `/api/auth/*` maupun cookie sesi.
 
 ## Konteks
 

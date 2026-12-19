@@ -2,52 +2,48 @@
 
 ## Sumber Kebenaran
 
-Spesifikasi mesin-terbaca ada di [openapi.yaml](./openapi.yaml) (OpenAPI 3.1). Spesifikasi itu diturunkan langsung dari `finance-backend/routes/api.php` dan controller di `finance-backend/app/Http/Controllers/Api/`.
+Spesifikasi mesin-terbaca ada di [openapi.yaml](./openapi.yaml) (OpenAPI 3.1). Spesifikasi itu diturunkan langsung dari `finance-backend/routes/api.php` — satu-satunya berkas yang mendaftarkan route API.
 
-## Endpoint Backend yang Tersedia (Fase 1)
+## Endpoint yang Tersedia
 
-| Method | Path | Autentikasi | Rate limit | Deskripsi |
-|---|---|---|---|---|
-| `POST` | `/api/register` | — | 10/menit per IP | Daftar akun dan terbitkan token Sanctum |
-| `POST` | `/api/login` | — | 10/menit per email+IP dan 30/menit per IP | Login dan terbitkan token Sanctum |
-| `POST` | `/api/logout` | Bearer Sanctum (`auth:sanctum`) | — | Cabut token yang sedang dipakai |
-| `GET` | `/api/user` | Bearer Sanctum (`auth:sanctum`) | — | Profil pengguna yang sedang login |
-
-Endpoint transaksi, kategori, dashboard, dan anggaran **belum ada** dan sengaja tidak dicantumkan di OpenAPI.
-
-## Lapisan BFF Frontend (`/api/auth/*`)
-
-Browser tidak memanggil backend Laravel secara langsung. Next.js menyediakan route handler same-origin yang memanggil backend lalu menyimpan token di cookie `HttpOnly`:
-
-| Method | Path | Meneruskan ke backend | Perilaku |
+| Method | Path | Autentikasi | Deskripsi |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | `POST /api/register` | Set cookie sesi; respons `{message, data: user}` tanpa token |
-| `POST` | `/api/auth/login` | `POST /api/login` | Set cookie sesi; respons `{message, data: user}` tanpa token |
-| `GET` | `/api/auth/me` | `GET /api/user` | Kembalikan `{data: user}`; hapus cookie bila `401` |
-| `POST` | `/api/auth/logout` | `POST /api/logout` | Selalu hapus cookie; cabut token bila ada |
+| `GET` | `/api/user` | Bearer Sanctum (`auth:sanctum`) | Profil pengguna yang sedang login |
 
-Route BFF menolak request lintas origin (`Origin` tidak sama dengan `Host`) dengan `403 FORBIDDEN` dan mengembalikan `503 SERVICE_UNAVAILABLE` bila backend tidak dapat dihubungi. Detail di [../architecture/authentication-flow.md](../architecture/authentication-flow.md).
+Tidak ada endpoint lain. Secara khusus, endpoint berikut **belum ada** dan sengaja tidak dibuat dalam OpenAPI: `POST /api/register`, `POST /api/login`, `POST /api/logout`, seluruh `/api/periods*`, `/api/categories*`, `/api/transactions*`, `/api/budgets*`.
 
-## Memanggil Endpoint Backend Langsung
+## Memanggil Endpoint
 
 ```bash
-# Register
-curl -X POST http://127.0.0.1:8000/api/register \
-  -H "Accept: application/json" -H "Content-Type: application/json" \
-  -d '{"name":"Budi Santoso","email":"budi@example.com","password":"rahasia123","password_confirmation":"rahasia123"}'
-
-# Profil dengan token dari respons register/login
-curl http://127.0.0.1:8000/api/user \
+curl http://localhost:8000/api/user \
   -H "Authorization: Bearer <sanctum_token>" \
   -H "Accept: application/json"
 ```
 
-Tanpa token yang valid, `GET /api/user` merespons `401` dengan `{"message":"Sesi tidak valid atau telah berakhir.","code":"UNAUTHENTICATED"}` (detail di [errors.md](./errors.md)).
+Tanpa token yang valid, responsnya `401` dengan body `{"message":"Unauthenticated."}` (detail di [errors.md](./errors.md)).
 
 ## Dokumen Pendukung
 
 | Dokumen | Isi |
 |---|---|
-| [authentication.md](./authentication.md) | Mekanisme Sanctum, konfigurasi, kedaluwarsa token, rate limit, batasan |
-| [errors.md](./errors.md) | Format error, kode error, dan kode status |
-| [conventions.md](./conventions.md) | Konvensi header, envelope JSON, CORS, penamaan |
+| [authentication.md](./authentication.md) | Mekanisme Sanctum, konfigurasi, batasan saat ini |
+| [errors.md](./errors.md) | Format error Laravel untuk request API |
+| [conventions.md](./conventions.md) | Konvensi header, format JSON, kode status |
+
+## Endpoint yang Direncanakan (Belum Tersedia)
+
+| Endpoint | Method | Deskripsi |
+|---|---|---|
+| `/api/register` | POST | Registrasi pengguna baru |
+| `/api/login` | POST | Login dan terbitkan token |
+| `/api/logout` | POST | Logout dan cabut token |
+| `/api/periods` | GET/POST | Daftar dan buat periode uang saku |
+| `/api/periods/{id}` | GET/PUT/DELETE | Detail, ubah, hapus periode |
+| `/api/categories` | GET/POST | Daftar dan buat kategori |
+| `/api/categories/{id}` | GET/PUT/DELETE | Detail, ubah, hapus kategori |
+| `/api/transactions` | GET/POST | Daftar dan catat transaksi |
+| `/api/transactions/{id}` | GET/PUT/DELETE | Detail, ubah, hapus transaksi |
+| `/api/budgets` | GET/POST | Daftar dan buat alokasi budget |
+| `/api/budgets/{id}` | GET/PUT/DELETE | Detail, ubah, hapus budget |
+
+Endpoint di atas adalah **rencana**, belum diimplementasikan.

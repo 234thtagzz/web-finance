@@ -1,8 +1,9 @@
 # ADR-0002: Ratakan Gitlink Aplikasi Menjadi Folder Biasa dalam Satu Repo
 
-- **Status:** Accepted
+- **Status:** Proposed
 - **Tanggal:** 2026-12-18
-- **Pengambil keputusan:** Implementasi Fase 1 (atas dasar kebutuhan proyek yang dinyatakan eksplisit: "Rapikan struktur gitlink frontend/backend")
+- **Pengambil keputusan:** (belum ada — direncanaan)
+- **Catatan:** Struktur gitlink saat ini **belum diratakan**; `finance-frontend/` dan `finance-backend/` masih tercatat sebagai gitlink tanpa `.gitmodules` di repo root.
 
 ## Konteks
 

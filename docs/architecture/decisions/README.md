@@ -6,8 +6,8 @@ Folder ini mencatat keputusan arsitektur penting. Format mengikuti templat ringa
 
 | ADR | Judul | Status | Tanggal |
 |---|---|---|---|
-| [ADR-0002](./ADR-0002-flatten-monorepo.md) | Ratakan gitlink aplikasi menjadi folder biasa dalam satu repo | Accepted | 2026-12-18 |
-| [ADR-0003](./ADR-0003-bff-cookie-auth.md) | Autentikasi Sanctum melalui BFF Next.js dengan cookie HttpOnly | Accepted | 2026-12-18 |
+| [ADR-0002](./ADR-0002-flatten-monorepo.md) | Ratakan gitlink aplikasi menjadi folder biasa dalam satu repo | Proposed | 2026-12-18 |
+| [ADR-0003](./ADR-0003-bff-cookie-auth.md) | Autentikasi Sanctum melalui BFF Next.js dengan cookie HttpOnly | Proposed | 2026-12-18 |
 
 [ADR-0001-template.md](./ADR-0001-template.md) adalah templat kosong, bukan keputusan.
 

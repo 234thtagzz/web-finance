@@ -47,7 +47,7 @@ Direktori kerja: `finance-backend/`
 php artisan migrate
 ```
 
-Membuat 9 tabel bawaan Laravel (`users`, `password_reset_tokens`, `sessions`, `personal_access_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`). Tabel fitur keuangan belum ada.
+Membuat 11 tabel dari 6 berkas migration: 9 tabel bawaan Laravel (`users`, `password_reset_tokens`, `sessions`, `personal_access_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`) ditambah `categories` dan `transactions` milik Fase 2. Tabel `budgets` belum ada.
 
 ## 6. Frontend — Instalasi Dependensi
 

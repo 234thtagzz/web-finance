@@ -14,35 +14,30 @@
 ```text
 finance-backend/
 ├── app/
-│   ├── Http/
-│   │   ├── Controllers/Api/AuthController.php   # register, login, logout, issueToken
-│   │   ├── Controllers/Api/UserController.php   # GET /api/user
-│   │   ├── Requests/Auth/RegisterRequest.php    # validasi + normalisasi + pesan Indonesia
-│   │   ├── Requests/Auth/LoginRequest.php
-│   │   └── Resources/UserResource.php           # kolom aman user
-│   ├── Models/User.php                          # HasApiTokens, atribut Fillable/Hidden, cast hashed
-│   └── Providers/AppServiceProvider.php         # RateLimiter login & register
-├── bootstrap/app.php                            # routing web+api, render JSON auth/validasi/throttle, health /up
-├── config/                                      # app, auth, cors (FRONTEND_URL), sanctum (expiration), database, ...
-├── database/migrations/                         # 4 berkas, 9 tabel bawaan
-├── routes/                                      # api.php (4 route), web.php, console.php
+│   ├── Http/Controllers/Controller.php        # base controller kosong
+│   ├── Models/User.php                        # satu-satunya model
+│   └── Providers/AppServiceProvider.php       # kosong
+├── bootstrap/app.php                          # routing web+api, render JSON auth/validasi/throttle/404, health /up
+├── config/                                    # app, auth, cors, database, sanctum, session, ...
+├── database/
+│   ├── factories/UserFactory.php
+│   └── migrations/                            # 4 berkas, 9 tabel bawaan Laravel
+├── routes/                                    # api.php (1 route: GET /user), web.php, console.php
 └── tests/
-    ├── Feature/Auth/{Registration,Login,Logout,CurrentUser,TokenExpiration}Test.php
-    └── Feature/ExampleTest.php, Unit/ExampleTest.php
+    ├── Feature/ExampleTest.php
+    └── Unit/ExampleTest.php
 ```
 
-Belum ada: model/controller/migration `Category`/`Transaction`/`Budget`, endpoint ringkasan dashboard, verifikasi email/reset password, policy/gate role.
+Belum ada: controller auth (register/login/logout), model/migration `Category`, `Transaction`, `Period`, `Budget`, Form Request, API Resource, middleware kustom, endpoint keuangan.
 
 ## Alur Request Aktual
 
-- `POST /api/register` → `throttle:register` → `RegisterRequest` (trim name, lowercase email, rules) → `AuthController::register` (buat user, `createToken` dengan `expires_at`) → `201` envelope `{message, data:{user, token, token_type, expires_in, expires_at}}`.
-- `POST /api/login` → `throttle:login` (10/menit per email+IP, 30/menit per IP) → `LoginRequest` → `Hash::check`; gagal `401 INVALID_CREDENTIALS` pesan generik; sukses `200` envelope sama.
-- `POST /api/logout` → `auth:sanctum` → hapus token aktif → `200 {"message":"Logout berhasil."}`.
-- `GET /api/user` → `auth:sanctum` → `UserController::show` → `UserResource` → `200 {"data": user}`.
+- `GET /api/user` → `auth:sanctum` → route closure mengembalikan `$request->user()` → `User` model (dengan `password` & `remember_token` disembunyikan) → JSON `200`.
+- Tanpa token yang valid → `401 {"message":"Unauthenticated."}`.
 
-Exception pada `api/*` dirender JSON oleh `bootstrap/app.php` dengan kode `UNAUTHENTICATED`, `VALIDATION_ERROR`, `TOO_MANY_REQUESTS`. Rincian: [../api/errors.md](../api/errors.md) dan [../api/authentication.md](../api/authentication.md).
+Exception pada `api/*` dirender JSON oleh `bootstrap/app.php` dengan kode error bawaan Laravel (detail: [../api/errors.md](../api/errors.md)).
 
-## Menjalankan &amp; Test
+## Menjalankan & Test
 
 Dari `finance-backend/`:
 
@@ -59,6 +54,7 @@ Skrip composer juga menyediakan `composer setup` dan `composer dev`; untuk proye
 ## Pola untuk Fitur Baru (Wajib Diikuti)
 
 - Satu Form Request per operasi tulis; pesan validasi berbahasa Indonesia.
-- Otorisasi/isolasi lewat relasi `$request->user()` (jangan percaya `user_id` dari body).
-- API Resource untuk bentuk respons dalam envelope `{message?, data}` dan perbarui [../api/openapi.yaml](../api/openapi.yaml) pada commit yang sama.
+- Otorisasi/isolasi lewat relasi `$request->user()` (jangan percaya `user_id` dari body); untuk `PUT`, cek kepemilikan di `prepareForValidation()` sebelum validasi.
+- API Resource untuk bentuk respons dan perbarui [../api/openapi.yaml](../api/openapi.yaml) pada commit yang sama.
+- Nominal uang divalidasi sebagai string aman (hindari konversi float) dan dikembalikan sebagai string desimal.
 - Test Feature untuk happy path, validasi, autentikasi, rate limit, dan isolasi antar-pengguna.

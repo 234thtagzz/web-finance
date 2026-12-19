@@ -1,38 +1,32 @@
 # Alur Data (Data Flow)
 
-## Alur Aktual — Autentikasi
+## Alur Aktual
 
-Fase 1 menghadirkan alur data autentikasi end-to-end:
+Satu-satunya alur data yang berjalan saat ini adalah pengambilan profil pengguna terautentikasi:
 
 ```mermaid
 flowchart LR
-    Browser[Browser<br/>form React]
-    BFF["Next.js BFF<br/>/api/auth/*"]
-    Cookie["Cookie finance_session<br/>HttpOnly; SameSite=Lax"]
-    API["Laravel API<br/>/api/login, /api/register,<br/>/api/logout, /api/user"]
-    DB[(MySQL<br/>users + personal_access_tokens)]
-
-    Browser -->|"POST JSON same-origin"| BFF
-    BFF -->|"Bearer / kredensial"| API
-    API -->|"Hash::check / createToken / delete token"| DB
-    API -->|"envelope JSON"| BFF
-    BFF -->|"Set-Cookie / hapus cookie"| Cookie
-    Cookie -->|"otomatis saat request"| BFF
-    BFF -->|"data user tanpa token"| Browser
+    Client[Klien HTTP<br/>curl/browser]
+    MW["auth:sanctum"]
+    Route["GET /api/user<br/>closure"]
+    Model["User model"]
+    DB[(personal_access_tokens<br/>+ users)]
+    Client -->|"Authorization: Bearer <token>"| MW
+    MW -->|"token valid"| Route
+    Route -->|" $request->user() "| Model
+    Model --> DB
+    DB -->|"data user (password disembunyikan)"| Route
+    Route -->|"200 JSON"| Client
+    MW -.->|"token hilang/invalid -> 401 JSON"| Client
 ```
-
-- Browser hanya berkomunikasi dengan origin Next.js (`:3000`). Axios memanggil `/api/auth/*`.
-- BFF membaca `API_BASE_URL` (server-side env) dan memanggil Laravel di `:8000`.
-- Saat halaman dimuat, `AuthProvider` memanggil `/api/auth/me`; route ini meneruskan token cookie ke `GET /api/user`. Bila `401`, cookie dihapus dan pengguna dianggap belum login.
-- Server Component `/dashboard` memanggil `getCurrentUser()` → `GET /api/user` secara server-side (tanpa melewati BFF HTTP) untuk memvalidasi sesi sebelum merender halaman.
 
 ## Alur yang Direncanakan (Belum Diimplementasikan)
 
-Pembuatan transaksi, kategori, anggaran, dan ringkasan dashboard pada spesifikasi awal **belum memiliki endpoint, tabel, maupun halaman**, sehingga tidak digambar sebagai diagram alur aktual. Saat fitur tersebut dibangun, rantai yang diharapkan (melewati BFF/server yang sama untuk menjaga token tetap server-side):
+Pembuatan periode uang saku, alokasi kategori, pencatatan transaksi, dan perhitungan sisa aman per hari **belum memiliki endpoint, tabel, maupun halaman**, sehingga tidak digambar sebagai diagram alur aktual. Saat fitur tersebut dibangun, rantai yang diharapkan:
 
 ```text
-Form frontend → route/BFF Next.js → POST API (Bearer) → Form Request validasi → Controller
-→ Eloquent (terfilter user_id) → tabel transactions/categories → JSON response
+Form frontend → POST API (Bearer) → Form Request validasi → Controller
+→ Eloquent (terfilter user_id) → tabel periods/categories/budgets/transactions → JSON response
 ```
 
 Rancangan skema usulannya dapat dilihat, dengan label jelas, di [../database/relationships.md](../database/relationships.md).

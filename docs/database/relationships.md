@@ -1,43 +1,32 @@
-# Relasi &amp; Perilaku Hapus
+# Relasi & Perilaku Hapus
 
-## Relasi Aktual (Dari Migration &amp; Model)
+## Relasi Aktual (Dari Migration & Model)
 
-| Relasi | Jenis | Bukti | Perilaku hapus |
+| Relasi | Jenis | Bukti | Perilaku Hapus |
 |---|---|---|---|
-| `users` → `personal_access_tokens` | 1:N polimorfik (`tokenable`) | Migration `personal_access_tokens`, trait Sanctum pada model auth bawaan | Migration tidak mendefinisikan `onDelete`; pembersihan token adalah tanggung jawab aplikasi |
-| `users` → `sessions` | 1:N via `sessions.user_id` (nullable, terindeks) | Migration `...create_users_table` | Tidak ada cascade terdefinisi; baris sesi dibersihkan oleh mekanisme sesi Laravel |
-| `users` → `password_reset_tokens` | implisit via `email` (PK tabel token) | Migration yang sama | Token kedaluwarsa menurut broker (`expire` 60 menit di `config/auth.php`) |
+| `users` → `personal_access_tokens` | 1:N polimorfik (`tokenable`) | Migration `personal_access_tokens`, trait Sanctum | Migration tidak mendefinisikan `onDelete`; pembersihan token adalah tanggung jawab aplikasi |
+| `users` → `sessions` | 1:N via `sessions.user_id` (nullable, terindeks) | Migration `...create_users_table` | Tidak ada cascade terdefinisi |
+| `users` → `password_reset_tokens` | Implisit via `email` (PK tabel token) | Migration yang sama | Token kedaluwarsa menurut broker (`expire` 60 menit di `config/auth.php`) |
 
-Tidak ada foreign key constraint eksplisit lain di migration (di luar `sessions.user_id` yang hanya berupa kolom terindeks). Model `User` saat ini tidak mendefinisikan relasi Eloquent kustom apa pun.
+Model `User` saat ini tidak mendefinisikan relasi Eloquent kustom apa pun.
 
-## Usulan Skema Fitur Keuangan (BELUM DIIMPLEMENTASIKAN)
+## Relasi Rencana (BELUM ADA Migration)
 
-Berdasarkan spesifikasi produk awal, tabel berikut **diusulkan** — belum ada migration, model, maupun endpoint-nya. Jangan menganggap skema ini sudah berlaku.
+Berdasarkan visi mahasiswa, relasi berikut direncanakan:
 
-```mermaid
-erDiagram
-    users ||--o{ categories : "dimiliki (usulan)"
-    users ||--o{ transactions : "dimiliki (usulan)"
-    categories ||--o{ transactions : "mengklasifikasi (usulan)"
-    categories {
-        bigint id PK
-        bigint user_id FK
-        varchar name
-        varchar type
-        timestamp created_at
-        timestamp updated_at
-    }
-    transactions {
-        bigint id PK
-        bigint user_id FK
-        bigint category_id FK
-        decimal amount
-        varchar type
-        date transaction_date
-        text description
-        timestamp created_at
-        timestamp updated_at
-    }
-```
+| Relasi | Jenis | Perilaku yang Direkomendasikan |
+|---|---|---|
+| `users` → `periods` | 1:N | `onDelete('cascade')` |
+| `users` → `categories` | 1:N | `onDelete('cascade')` |
+| `periods` → `transactions` | 1:N | `onDelete('cascade')` |
+| `periods` → `budgets` | 1:N | `onDelete('cascade')` |
+| `categories` → `transactions` | 1:N | `onDelete('restrict')` |
+| `categories` → `budgets` | 1:N | `onDelete('restrict')` |
 
-Rekomendasi perilaku hapus untuk usulan ini: `onDelete('cascade')` pada `user_id` di kedua tabel dan pada `category_id` di `transactions`, agar data anak ikut bersih ketika induk dihapus. Isolasi per pengguna wajib ditegakkan lewat `user_id` pada setiap query (lihat [../security/data-protection.md](../security/data-protection.md)).
+## Isolasi Data Per Pengguna (Wajib)
+
+Setiap tabel fitur mahasiswa harus memiliki `user_id` dan semua query harus difilter oleh `$request->user()->id` (atau relasi Eloquent melalui user yang login). Tidak ada data yang boleh bocong ke pengguna lain.
+
+## ERD Rencana
+
+Lihat skema rencana di [schema.md](./schema.md) bagian 2.

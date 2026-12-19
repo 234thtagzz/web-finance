@@ -1,29 +1,37 @@
 # Roadmap (Usulan)
 
-Roadmap ini disusun dari kesenjangan spesifikasi awal terhadap source code. Status aktual selalu merujuk ke [status.md](./status.md).
+Roadmap ini menyusun rencana fitur berdasarkan visi baru (mahasiswa & uang saku) terhadap kesenjangan dengan source code aktual. Semua item di bawah adalah **rencana**, belum diimplementasikan. Status aktual selalu merujuk ke [status.md](./status.md).
 
-## Fase 1 — Fondasi yang Dapat Dijalankan (Selesai)
+## Fase 1 — Fondasi & Autentikasi (Belum Dimulai)
 
-- [x] Rapikan struktur gitlink frontend/backend menjadi folder biasa dalam satu repo (ADR-0002).
-- [x] Endpoint autentikasi: register, login (Sanctum token dengan kedaluwarsa), logout (pencabutan token), rate limiting, error JSON seragam, test Feature.
-- [x] Halaman login/register bergaya Neo-Brutalism + BFF Next.js dengan cookie HttpOnly (ADR-0003), Axios, state auth, dan dashboard terproteksi.
-- [x] Test frontend (Node test runner) + dokumentasi OpenAPI/arsitektur/keamanan disinkronkan.
+- Rapikan struktur gitlink frontend/backend (jika perlu)
+- Endpoint autentikasi: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/user` (Sudah ada hanya `GET /api/user`)
+- Rate limiting dan error JSON seragam
+- Halaman login/register bergaya Neo-Brutalism
+- Test auth & dokumentasi OpenAPI/arsitektur/keamanan
 
-## Fase 2 — Inti Keuangan (Berikutnya, belum dimulai)
+## Fase 2 — Inti Keuangan Mahasiswa (Belum Dimulai)
 
-- Migration/model/controller `Category` dan `Transaction` dengan isolasi `user_id`.
-- Validasi Form Request, API Resource/OpenAPI, test Feature (termasuk isolasi antar-pengguna).
-- BFF route handlers Next.js untuk transaksi &amp; kategori (token tetap server-side).
-- Halaman daftar/form transaksi &amp; kategori.
+- Migration & model `Period` (periode uang saku: user_id, total_amount, start_date, end_date, status)
+- Migration & model `Category` (user_id, name, type, color, is_default)
+- Migration & model `Transaction` (period_id, category_id, amount, type, date, description)
+- Migration & model `Budget` (period_id, category_id, allocated_amount)
+- Endpoint CRUD periode, kategori, transaksi, budget dengan isolasi `user_id`
+- Validasi Form Request, API Resource/OpenAPI, test Feature (termasuk isolasi antar-pengguna)
+- Halaman frontend: daftar periode, kategori, transaksi, profil
 
-## Fase 3 — Dashboard &amp; Pelaporan
+## Fase 3 — Sisa Aman Per Hari & Peringatan (Belum Dimulai)
 
-- Endpoint ringkasan saldo + grafik bulanan memakai Recharts (sudah terpasang).
-- Ringkasan keuangan di halaman `/dashboard`.
-- Anggaran (budgeting) dan ekspor laporan bila masih diinginkan produk.
+- Endpoint ringkasan periode: total dana, terpakai, tersisa, sisa aman per hari
+- Perhitungan sisa aman per hari = dana tersisa / hari yang tersisa dalam periode
+- Peringatan kategori yang mendekati atau melewati alokasi budget
+- Dashboard Neo-Brutalism: ringkasan periode, amplop anggaran, progres alokasi, transaksi terbaru
+- Grafik pemasukan vs pengeluaran (Recharts sudah terpasang)
 
-## Fase 4 — Kesiapan Produksi
+## Fase 4 — Kesiapan Produksi (Belum Dimulai)
 
-- `APP_DEBUG=false`, HTTPS + cookie `Secure`, `FRONTEND_URL`/`API_BASE_URL` production, trusted proxy, backup terjadwal, logging &amp; monitoring dasar.
-- Verifikasi email, reset kata sandi, dan manajemen sesi perangkat.
-- Proses rilis berversi &amp; `CHANGELOG.md` per rilis.
+- `APP_DEBUG=false`, HTTPS + cookie `Secure`, trusted proxy
+- Backup terjadwal, logging & monitoring dasar
+- Verifikasi email, reset kata sandi, manajemen sesi perangkat
+- Proses rilis berversi & `CHANGELOG.md` per rilis
+- Konfigurasi deployment/CI (Dockerfile, GitHub Actions)

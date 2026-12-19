@@ -1,27 +1,49 @@
 # Kebutuhan Proyek
 
-Dokumen ini memisahkan kebutuhan produk (spesifikasi awal) dari implementasi. Kolom status menaut ke [status.md](./status.md) sebagai sumber kebenaran implementasi.
+Dokumen ini memisahkan kebutuhan produk (visi baru untuk mahasiswa) dari implementasi aktual. Semua fitur periode uang saku, alokasi, dan sisa aman per hari adalah **rencana**, belum diimplementasikan. Sumber kebenaran implementasi: [status.md](./status.md).
 
-## Kebutuhan Fungsional
+## Latar Belakang & Permasalahan
 
-| Kode | Kebutuhan | Status implementasi |
-|---|---|---|
-| FR-01 | Registrasi, login, logout pengguna dengan aman | **Terimplementasi (Fase 1)** — API Sanctum + BFF cookie HttpOnly |
-| FR-02 | Pencatatan pemasukan &amp; pengeluaran (CRUD transaksi) | Belum diimplementasikan |
-| FR-03 | Pengelolaan kategori transaksi (CRUD kategori) | Belum diimplementasikan |
-| FR-04 | Dashboard: saldo &amp; visualisasi keuangan | Belum diimplementasikan (baru kerangka dashboard terproteksi berisi profil &amp; roadmap) |
-| FR-05 | Isolasi data: pengguna hanya mengakses datanya sendiri | Terstruktur pada token/user; fitur keuangan belum ada |
+Banyak mahasiswa merasa uang saku habis sebelum masa jatah selesai karena tidak ada alat yang membantu mengalokasikan dana per kategori dan melihat sisa aman per hari. Proyek ini dirancang untuk menyelesaikan permasalahan tersebut.
+
+## Target Pengguna
+
+Mahasiswa yang menerima uang saku dalam periode tertentu (bukan selalu tanggal 1) dan ingin mengelola alokasi dana agar tidak habis sebelum periode berakhir.
+
+## Kebutuhan Fungsional (Rencana Produk)
+
+| Kode | Kebutuhan | Deskripsi | Status |
+|---|---|---|---|
+| FR-01 | Registrasi, login, logout | Pengguna dapat membuat akun, masuk, dan keluar secara aman | Direncanakan |
+| FR-02 | Periode uang saku | Tetapkan tanggal mulai dan tanggal akhir jatah uang saku, serta total dana | Direncanakan |
+| FR-03 | Alokasi kategori | Bagi uang saku ke kategori (makanan, transportasi, kos, hiburan, akademik, darurat) | Direncanakan |
+| FR-04 | Pencatatan transaksi | Catat pemasukan dan pengeluaran terikat pada periode dan kategori | Direncanakan |
+| FR-05 | Sisa aman per hari | Hitung dana tersisa dibagi hari yang masih berjalan dalam periode | Direncanakan |
+| FR-06 | Peringatan anggaran | Peringatan jika kategori mendekati atau melewati alokasi | Direncanakan |
+| FR-07 | Isolasi data | Pengguna hanya mengakses data miliknya sendiri | Direncanakan |
 
 ## Kebutuhan Non-Fungsional
 
-| Aspek | Harapan | Bukti/kesiapan saat ini |
+| Aspek | Harapan | Kesiapan Saat Ini |
 |---|---|---|
-| Keamanan | Autentikasi token, password ter-hash, validasi input, rate limit, isolasi data | Sanctum + bcrypt + Form Request + rate limiter + cookie HttpOnly sudah ada; verifikasi email/reset password dan fitur keuangan belum |
-| Performa | Respons CRUD cepat | Belum ada endpoint CRUD untuk diukur; autentikasi berjalan lokal |
+| Keamanan | Autentikasi token, password ter-hash, validasi input, isolasi data per pengguna | Konfigurasi Sanctum tersedia; endpoint auth belum ada |
+| Performa | Respons CRUD cepat | Belum ada endpoint CRUD |
 | Kompatibilitas | Frontend browser modern; backend PHP 8.3 | Next.js 16.5.3 / Laravel ^13.17 terpasang |
-| Skalabilitas | Frontend &amp; backend dapat diskalakan terpisah | Arsitektur decoupled + BFF sudah berjalan |
-| Ketersediaan dev | `:3000` &amp; `:8000` lokal | Konfigurasi tersedia (`next.config.ts`, `php artisan serve`) |
+| Skalabilitas | Frontend & backend dapat diskalakan terpisah | Arsitektur decoupled tersedia sebagai scaffold |
+| Ketersediaan dev | `:3000` & `:8000` lokal | Konfigurasi tersedia |
 
-## Permasalahan yang Diselesaikan
+## Fitur MVP (Minimum Viable Product)
 
-Individu kesulitan melacak transaksi, mengkategorikan arus keuangan, dan melihat saldo/laporan secara terstruktur. Produk ini dimaksudkan menjadi solusi pencatatan dan pelaporan keuangan pribadi terpadu.
+1. Autentikasi pengguna (register, login, logout)
+2. Periode uang saku (tanggal mulai, tanggal akhir, total dana)
+3. Kategori transaksi (pemasukan/pengeluaran)
+4. Pencatatan transaksi (terikat periode & kategori)
+5. Sisa aman per hari (perhitungan otomatis)
+6. Peringatan anggaran kategori mendekati batas
+
+## Fitur Opsional (Masa Depan)
+
+- Grafik bulanan pemasukan vs pengeluaran (Recharts sudah terpasang)
+- Ekspor laporan (CSV/PDF)
+- Verifikasi email dan reset kata sandi
+- Manajemen sesi perangkat & rotasi token

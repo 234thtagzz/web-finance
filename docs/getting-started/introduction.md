@@ -1,26 +1,24 @@
 # Pengenalan Proyek
 
-Personal Finance Management adalah aplikasi web untuk mengelola keuangan pribadi: mencatat pemasukan dan pengeluaran, mengelola kategori, memantau saldo, dan (sebagai rencana produk) menampilkan laporan keuangan melalui dashboard.
+Personal Finance Management adalah aplikasi web untuk mengelola keuangan pribadi: mencatat uang saku, mengalokasikan dana per kategori, memantau saldo, dan melihat sisa aman per hari sampai jatah uang saku habis.
 
 ## Untuk Siapa
 
-- Individu yang ingin mencatat dan memahami arus keuangan pribadi.
+- Mahasiswa yang menerima uang saku dalam periode tertentu dan ingin mengelola alokasi dana agar tidak habis sebelum periode berakhir.
 - Developer yang ingin mempelajari/melanjutkan proyek full-stack Next.js + Laravel.
 
 ## Kondisi Aktual (Penting Dibaca Dulu)
 
-Repository ini telah menyelesaikan **Fase 1: Fondasi yang Dapat Dijalankan**. Yang benar-benar sudah ada:
+Repository ini berada pada tahap **inisialisasi (boilerplate)**. Yang benar-benar sudah ada:
 
 | Komponen | Bukti |
 |---|---|
-| Frontend Next.js App Router dengan halaman `/login`, `/register`, `/dashboard` terproteksi bergaya Neo-Brutalism | `finance-frontend/app/(auth)/*`, `app/dashboard/page.tsx`, `components/`, `app/globals.css` |
-| BFF Next.js `/api/auth/*` dengan cookie `HttpOnly` | `finance-frontend/app/api/auth/*/route.ts`, `lib/auth/` |
-| Backend Laravel: register, login, logout, profil pengguna (`GET /api/user`) dengan Sanctum, rate limit, dan error JSON | `finance-backend/routes/api.php`, `app/Http/Controllers/Api/`, `app/Http/Requests/Auth/` |
-| Model `User` + 9 tabel bawaan Laravel (termasuk `personal_access_tokens`) | `app/Models/User.php`, `database/migrations/` |
-| Konfigurasi Sanctum &amp; CORS | `config/sanctum.php`, `config/cors.php` |
-| Test backend (23 test) dan frontend (22 test) | `finance-backend/tests/Feature/Auth/*`, `finance-frontend/tests/*.test.mjs` |
+| Frontend Next.js App Router: halaman landing bawaan | `finance-frontend/app/page.tsx`, `app/layout.tsx`, `app/globals.css` |
+| Backend Laravel: route `GET /api/user` (`auth:sanctum`), model `User` | `finance-backend/routes/api.php`, `app/Models/User.php` |
+| Migrasi bawaan Laravel (9 tabel: users, sessions, personal_access_tokens, cache, dll.) | `finance-backend/database/migrations/` |
+| Konfigurasi Sanctum & CORS | `finance-backend/config/sanctum.php`, `config/cors.php` |
 
-Yang **belum ada**: controller/model/migration transaksi, kategori, anggaran; ringkasan/grafik keuangan di dashboard; verifikasi email &amp; reset kata sandi. Spesifikasi produk lengkapnya ada di [requirements.md](../project/requirements.md); status terperinci di [status.md](../project/status.md).
+Yang **belum ada**: endpoint register/login/logout, halaman dashboard/transaksi/kategori/periode/budget, komponen UI, service API, tabel periode/kategori/transaksi/budget, dan semua fitur manajemen keuangan mahasiswa. Spesifikasi produk lengkapnya ada di [requirements.md](../project/requirements.md); status terperinci di [status.md](../project/status.md).
 
 ## Cara Menggunakan Dokumentasi Ini
 

@@ -13,15 +13,19 @@
 
 ## Sumber Kebenaran
 
-Struktur data ditentukan **hanya** oleh berkas migration di `finance-backend/database/migrations/` (4 berkas → 9 tabel). Isi ringkasnya:
+Struktur data saat ini ditentukan **hanya** oleh berkas migration di `finance-backend/database/migrations/` (4 berkas → 9 tabel bawaan Laravel). Tabel untuk fitur mahasiswa (`periods`, `categories`, `transactions`, `budgets`) adalah **rencana**, belum ada migration.
 
-| Tabel | Fungsi | Berkas migration |
-|---|---|---|
-| `users` | Pengguna aplikasi | `0001_01_01_000000_create_users_table` |
-| `password_reset_tokens` | Token reset kata sandi | sama |
-| `sessions` | Sesi (driver database) | sama |
-| `cache`, `cache_locks` | Cache aplikasi | `0001_01_01_000001_create_cache_table` |
-| `jobs`, `job_batches`, `failed_jobs` | Antrean pekerjaan | `0001_01_01_000002_create_jobs_table` |
-| `personal_access_tokens` | Token Sanctum | `2026_12_18_055314_create_personal_access_tokens_table` |
+| Tabel | Fungsi | Status | Berkas migration |
+|---|---|---|---|
+| `users` | Pengguna aplikasi | Aktual | `0001_01_01_000000_create_users_table` |
+| `password_reset_tokens` | Token reset kata sandi | Aktual | `0001_01_01_000000_create_users_table` |
+| `sessions` | Sesi (driver database) | Aktual | `0001_01_01_000000_create_users_table` |
+| `cache`, `cache_locks` | Cache aplikasi | Aktual | `0001_01_01_000001_create_cache_table` |
+| `jobs`, `job_batches`, `failed_jobs` | Antrean pekerjaan | Aktual | `0001_01_01_000002_create_jobs_table` |
+| `personal_access_tokens` | Token Sanctum | Aktual | `2026_12_18_055314_create_personal_access_tokens_table` |
+| `periods` | Periode uang saku (mulai, akhir, total dana) | **Rencana** | Belum ada |
+| `categories` | Kategori transaksi per pengguna | **Rencana** | Belum ada |
+| `transactions` | Transaksi pemasukan/pengeluaran | **Rencana** | Belum ada |
+| `budgets` | Alokasi dana per kategori per periode | **Rencana** | Belum ada |
 
-Kolom per tabel: [data-dictionary.md](./data-dictionary.md). Hubungan antar-tabel: [relationships.md](./relationships.md). Skema usulan untuk fitur keuangan (belum ada migration) ditandai jelas sebagai usulan di sana.
+Kolom per tabel aktual: [data-dictionary.md](./data-dictionary.md). Hubungan antar-tabel: [relationships.md](./relationships.md). Panduan membuat migration baru: [migrations.md](./migrations.md).

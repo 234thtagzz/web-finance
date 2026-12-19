@@ -17,8 +17,8 @@ Kebijakan ini berlaku untuk `finance-backend/` (Laravel REST API), `finance-fron
 
 ## Prinsip Dasar
 
-- Password di-hash bcrypt oleh Laravel; token akses memakai Laravel Sanctum dengan masa berlaku terbatas (`SANCTUM_EXPIRATION`, default 24 jam) dan rate limiting pada login/register.
-- Token Sanctum hanya dipegang server Next.js (BFF) dan disimpan di cookie `HttpOnly`/`SameSite=Lax` (`Secure` di production); token tidak pernah dikirim ke JavaScript browser.
+- Password di-hash bcrypt oleh Laravel; token akses memakai Laravel Sanctum (`expiration` global `null`, kedaluwarsa per token via `expires_at`); rate limiting pada login/register adalah rencana (belum ada endpoint login).
+- BFF Next.js dengan cookie HttpOnly adalah rencana arsitektur, belum diimplementasikan; token saat ini hanya melalui header `Authorization: Bearer`.
 - Berkas `.env`/`.env.local` beserta seluruh nilainya tidak boleh di-commit, dibagikan, atau didokumentasikan.
 - Setiap endpoint finansial (bila diimplementasikan) wajib menerapkan isolasi data per pengguna dan validasi input.
 

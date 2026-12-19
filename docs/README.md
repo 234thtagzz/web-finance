@@ -2,14 +2,14 @@
 
 <div style="border: 6px solid #000000; background: #ffffff; padding: 1.5rem; margin: 1rem 0; box-shadow: 8px 8px 0px #000000; font-family: 'Courier New', Courier, monospace;">
 
-Dokumentasi proyek **Personal Finance Management** disusun mengikuti kerangka [Diátaxis](https://diataxis.fr/): tutorial (belajar), panduan how-to (menyelesaikan tugas), referensi teknis (fakta presisi), dan penjelasan (konsep & keputusan). Seluruh isi ditulis dalam Bahasa Indonesia dan diverifikasi terhadap source code aktual.
+Dokumentasi proyek **Personal Finance Management** disusun mengikuti kerangka [Diátaxis](https://diataxis.fr/): tutorial (belajar), panduan how-to (menyelesaikan tugas), referensi teknis (fakta presisi), dan penjelasan (konsep & keputusan). Seluruh isi ditulis dalam Bahasa Indonesia dan **diverifikasi terhadap source code aktual**.
 
 <p style="margin-top: 1rem; color: #ff0000; font-weight: 900; text-transform: uppercase; border: 3px solid #ff0000; padding: 0.5rem; display: inline-block;">
-FASE 1 SELESAI — AUTENTIKASI BERJALAN; FITUR KEUANGAN BELUM DIIMPLEMENTASIKAN
+PROYEK MASIH TAHAP INISIALISASI — HANYA `GET /api/user` TERSEDIA, FITUR MAHASISWA BELUM ADA
 </p>
 
 <p style="margin-top: 1rem; font-size: 0.9rem;">
-Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber kebenaran status implementasi.
+Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber kebenaran status implementasi. Semua fitur periode uang saku, alokasi kategori, dan sisa aman per hari adalah **rencana**, belum diimplementasikan.
 </p>
 
 </div>
@@ -18,7 +18,7 @@ Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber keben
 
 | Dokumen | Isi |
 |---|---|
-| [getting-started/introduction.md](./getting-started/introduction.md) | Pengenalan proyek dan peta dokumentasi |
+| [getting-started/introduction.md](./getting-started/introduction.md) | Pengenalan proyek dan visi mahasiswa |
 | [getting-started/prerequisites.md](./getting-started/prerequisites.md) | Perangkat lunak yang wajib ada |
 | [getting-started/installation.md](./getting-started/installation.md) | Instalasi langkah demi langkah (Windows/Laragon) |
 | [getting-started/environment-setup.md](./getting-started/environment-setup.md) | Konfigurasi `.env` backend & frontend |
@@ -39,10 +39,10 @@ Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber keben
 | Dokumen | Isi |
 |---|---|
 | [api/README.md](./api/README.md) | Ringkasan API & cara membaca spesifikasi |
-| [api/openapi.yaml](./api/openapi.yaml) | Spesifikasi OpenAPI 3.1 (hanya endpoint aktual) |
+| [api/openapi.yaml](./api/openapi.yaml) | Spesifikasi OpenAPI 3.1 (hanya endpoint aktual + rencana) |
 | [api/errors.md](./api/errors.md) | Format error & kode status |
 | [api/conventions.md](./api/conventions.md) | Konvensi request/response |
-| [database/data-dictionary.md](./database/data-dictionary.md) | Kamus data per tabel/kolom |
+| [database/data-dictionary.md](./database/data-dictionary.md) | Kamus data per tabel/kolom (aktual + rencana) |
 | [database/schema.md](./database/schema.md) | Skema aktual + ERD aktual |
 | [operations/configuration.md](./operations/configuration.md) | Referensi variabel environment & konfigurasi |
 
@@ -64,6 +64,6 @@ Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber keben
 | Area | Isi |
 |---|---|
 | [development/](./development/frontend.md) | Panduan frontend, backend, standar kode, pengujian |
-| [features/](./features/overview.md) | Daftar fitur & status per modul |
+| [features/](./features/overview.md) | Daftar fitur & status per modul (aktual vs rencana) |
 | [security/](./security/security-overview.md) | Keamanan, otorisasi, perlindungan data, threat model |
 | [project/](./project/requirements.md) | Kebutuhan, roadmap, status, glosarium |
