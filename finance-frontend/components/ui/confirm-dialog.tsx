@@ -9,6 +9,7 @@ interface ConfirmDialogProps {
   message: string;
   confirmLabel: string;
   cancelLabel?: string;
+  tone?: "danger" | "primary";
   isPending: boolean;
   error?: string | null;
   onConfirm: () => void;
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   cancelLabel = "Batal",
+  tone = "danger",
   isPending,
   error,
   onConfirm,
@@ -29,7 +31,11 @@ export function ConfirmDialog({
     <NeoDialog title={title} onClose={isPending ? () => undefined : onCancel}>
       <div className="flex flex-col gap-5">
         <div className="flex items-start gap-3 rounded-[6px] border-[3px] border-ink bg-background p-4">
-          <span className="neo-border-2 flex size-10 shrink-0 items-center justify-center rounded-[6px] bg-danger-soft text-danger">
+          <span
+            className={`neo-border-2 flex size-10 shrink-0 items-center justify-center rounded-[6px] ${
+              tone === "danger" ? "bg-danger-soft text-danger" : "bg-primary text-ink"
+            }`}
+          >
             <TriangleAlert aria-hidden="true" className="size-5" strokeWidth={2.5} />
           </span>
           <p className="text-sm font-medium leading-relaxed text-ink">{message}</p>
@@ -51,7 +57,9 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={isPending}
             aria-busy={isPending}
-            className="neo-btn border-ink bg-danger text-white"
+            className={`neo-btn border-ink ${
+              tone === "danger" ? "bg-danger text-white" : "bg-primary"
+            }`}
           >
             {isPending ? (
               <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />

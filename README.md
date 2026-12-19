@@ -2,29 +2,31 @@
 
 <div style="border: 6px solid #000000; background: #ffffff; padding: 1.5rem; margin: 1rem 0; box-shadow: 8px 8px 0px #000000; font-family: 'Courier New', Courier, monospace;">
 
-Aplikasi web manajemen keuangan pribadi untuk mahasiswa: mencatat uang saku, mengalokasikan dana per kategori, dan melihat sisa aman per hari sampai jatah uang saku habis.
+Aplikasi web manajemen keuangan pribadi untuk mencatat pemasukan dan pengeluaran, mengelola kategori transaksi, memantau saldo, dan melihat laporan keuangan melalui dashboard interaktif.
 
-<p style="margin-top: 1rem; color: #ff0000; font-weight: 900; text-transform: uppercase; border: 3px solid #ff0000; padding: 0.5rem; display: inline-block;">
-STATUS: TAHAP INISIALISASI (BOILERPLATE) — FITUR KEUANGAN UNTUK MAHASISWA BELUM DIIMPLEMENTASIKAN
+<p style="margin-top: 1rem; color: #b91c1c; font-weight: 900; text-transform: uppercase; border: 3px solid #b91c1c; padding: 0.5rem; display: inline-block;">
+STATUS: FASE 1 (AUTENTIKASI), FASE 2 (KATEGORI + TRANSAKSI), DAN FASE 3 (PERIODE ANGGARAN, REKOMENDASI, PEMANTAUAN) SELESAI — GRAFIK/AGREGASI DASHBOARD LANJUTAN DAN EKSPOR BELUM DIIMPLEMENTASIKAN
 </p>
 
 <p style="margin-top: 1rem; font-size: 0.9rem;">
-Backend Laravel saat ini hanya menyediakan satu endpoint API terproteksi (`GET /api/user`). Frontend Next.js masih menampilkan halaman landing bawaan. Fitur periode uang saku fleksibel, alokasi kategori, pencatatan transaksi, dan sisa aman per hari adalah **rencana produk**, belum ada di source code. Detailnya di [docs/project/status.md](./docs/project/status.md).
+Backend Laravel menyediakan API autentikasi (register, login, logout, profil; Sanctum, token kedaluwarsa, rate limit), CRUD kategori dan transaksi, serta periode anggaran, alokasi manual, rekomendasi deterministik, persetujuan/aktivasi, riwayat revisi, dan ringkasan pemantauan dengan isolasi data per pengguna. Frontend Next.js bergaya Neo-Brutalism menyediakan halaman <code>/login</code>, <code>/register</code>, <code>/dashboard</code>, <code>/categories</code>, <code>/transactions</code>, <code>/profile</code>, <code>/budget-periods</code>, <code>/budget-periods/[id]</code>, dan <code>/budget-periods/[id]/monitor</code> melalui BFF cookie <code>HttpOnly</code>. Detailnya di <a href="./docs/project/status.md">docs/project/status.md</a>.
 </p>
 
 </div>
 
-## Visi Produk (Mahasiswa & Uang Saku)
+## Fitur Utama
 
-Proyek ini dirancang untuk membantu mahasiswa mengelola uang saku sehingga tidak habis sebelum masa jatah selesai:
-
-| Fitur | Deskripsi | Status |
-|---|---|---|
-| Periode uang saku fleksibel | Tetapkan tanggal mulai dan tanggal akhir jatah uang saku (bukan selalu tanggal 1) | Direncanakan |
-| Alokasi dana per kategori | Bagi uang saku ke kategori: makanan, transportasi, kos, hiburan, akademik, darurat | Direncanakan |
-| Pencatatan transaksi | Catat pemasukan dan pengeluaran terikat pada periode dan kategori | Direncanakan |
-| Sisa aman per hari | Dana tersisa dibagi hari yang masih berjalan dalam periode | Direncanakan |
-| Peringatan anggaran | Peringatan jika kategori mendekati atau melewati alokasi | Direncanakan |
+| Fitur | Status |
+|---|---|
+| Autentikasi pengguna (Sanctum Bearer Token + BFF cookie HttpOnly) | **Terimplementasi (Fase 1)** — register, login, logout, profil, rate limit |
+| Manajemen kategori transaksi (pemasukan/pengeluaran) | **Terimplementasi (Fase 2)** — CRUD, filter tipe, paginasi, isolasi pengguna, proteksi kategori terpakai |
+| Manajemen pemasukan &amp; pengeluaran | **Terimplementasi (Fase 2)** — CRUD transaksi, filter (cari, tipe, kategori, tanggal, bulan, tahun), urut, paginasi, filter tersinkron URL |
+| Profil pengguna | **Terimplementasi (dasar)** — `/profile` read-only dari `/api/user` |
+| Periode &amp; alokasi anggaran | **Terimplementasi (Fase 3)** — periode fleksibel `draft/active/completed`, alokasi per kategori pengeluaran, batas dana awal, riwayat revisi, persetujuan/aktivasi |
+| Rekomendasi anggaran | **Terimplementasi (Fase 3)** — deterministik berbasis riwayat hingga 3 periode selesai/estimasi, prioritas ×2, tidak otomatis disimpan |
+| Pemantauan &amp; batas belanja harian | **Terimplementasi (Fase 3)** — `/budget-periods/[id]/monitor`, ringkasan server-side, status &amp; peringatan kategori |
+| Dashboard terproteksi | **Panel anggaran aktif nyata** — profil, pintasan, ringkasan sisa dana/batas harian/peringatan periode aktif; grafik tren bulanan belum ada |
+| Grafik keuangan bulanan &amp; ekspor laporan | Belum diimplementasikan (`recharts` terpasang, belum dipakai) |
 
 ## Teknologi
 
@@ -34,34 +36,27 @@ Proyek ini dirancang untuk membantu mahasiswa mengelola uang saku sehingga tidak
 | Styling | Tailwind CSS + design system Neo-Brutalism | 4.3.3 |
 | Backend | Laravel, PHP | ^13.17, ^8.3 |
 | Auth API | Laravel Sanctum | ^4.0 |
-| Database | MySQL (`finance_db`) | — |
-| Library frontend | Axios, Lucide React (terpasang, belum dipakai); Recharts (terpasang, belum dipakai) | ^1.22.0, ^1.94.0, ^3.11.3 |
-
-## Kondisi Source Code Aktual (Jujur)
-
-| Komponen | Yang Ada | Yang Belum Ada |
-|---|---|---|
-| Backend | Laravel scaffold, route `GET /api/user` (`auth:sanctum`), model `User`, migrasi bawaan (users, sessions, personal_access_tokens, dll.) | Controller auth (register/login/logout), model/migration `categories`, `transactions`, `periods`, `budgets`, endpoint keuangan |
-| Frontend | Next.js App Router, halaman landing bawaan (`app/page.tsx`), `globals.css` | Halaman login/register/dashboard/transaksi/kategori, komponen UI, service API (Axios), hook |
+| Database | MySQL (`finance_db`), SQLite untuk template development | — |
+| Library frontend | Axios, Lucide React (terpakai); Recharts (terpasang, belum dipakai) | ^1.22.0, ^1.94.0, ^3.11.3 |
 
 ## Arsitektur Singkat
 
-Monorepo terdekopling (decoupled monorepo): `finance-frontend/` (Next.js, port 3000) dan `finance-backend/` (Laravel REST API, port 8000) berkomunikasi melalui REST API/JSON.
+Monorepo terdekopling (decoupled monorepo): `finance-frontend/` (Next.js, port 3000) berkomunikasi dengan `finance-backend/` (Laravel REST API, port 8000). Browser hanya memanggil BFF same-origin (`/api/auth/*`, `/api/categories*`, `/api/transactions*`, `/api/budget-periods*`); token Sanctum disimpan server Next.js di cookie `HttpOnly` dan dikirim server-ke-server sebagai Bearer Token. Penjelasan lengkap: [docs/architecture/overview.md](./docs/architecture/overview.md).
 
 ```mermaid
 flowchart LR
-    U[Pengguna / Mahasiswa] --> FE[Frontend Next.js :3000<br/>UI (landing bawaan)]
-    FE -.->|"REST API + Bearer Token<br/>(belum ada kode pemanggil)"| BE[Backend Laravel :8000<br/>GET /api/user (auth:sanctum)]
-    BE --> DB[(MySQL<br/>finance_db<br/>users, periods, categories, budgets, transactions)]
+    U[Pengguna] --> FE[Frontend Next.js :3000<br/>UI + BFF /api/auth/*, /api/categories*, /api/transactions*, /api/budget-periods*]
+    FE -->|"REST API + Bearer Token<br/>server-ke-server"| BE[Backend Laravel :8000]
+    BE --> DB[(MySQL/SQLite<br/>finance_db<br/>users, categories, transactions,<br/>budget_periods, budgets, budget_revisions)]
 ```
 
 ## Struktur Repository
 
 ```text
 web-finance/
-├── finance-frontend/   # Next.js App Router (port 3000)
-├── finance-backend/    # Laravel REST API (port 8000)
-├── docs/               # Dokumentasi (Diátaxis + Neo-Brutalism)
+├── finance-frontend/   # Next.js App Router + BFF /api/auth/*, /api/categories*, /api/transactions*, /api/budget-periods*
+├── finance-backend/    # Laravel REST API + aturan domain anggaran
+├── docs/               # Dokumentasi (Diátaxis)
 ├── README.md
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
@@ -70,7 +65,7 @@ web-finance/
 
 ## Prasyarat
 
-PHP 8.3+, Composer, Node.js 20+, dan MySQL (mis. Laragon di Windows). Detail: [docs/getting-started/prerequisites.md](./docs/getting-started/prerequisites.md).
+PHP 8.3+, Composer, Node.js 22.18+ (disarankan 24 LTS atau lebih baru), dan MySQL (mis. Laragon di Windows). Detail: [docs/getting-started/prerequisites.md](./docs/getting-started/prerequisites.md).
 
 ## Quick Start
 
@@ -78,7 +73,7 @@ Backend (dari `finance-backend/`):
 
 ```bash
 composer install
-cp .env.example .env        # sesuaikan DB_* untuk MySQL
+cp .env.example .env        # sesuaikan DB_* untuk MySQL, FRONTEND_URL, SANCTUM_EXPIRATION
 php artisan key:generate
 php artisan migrate
 php artisan serve           # http://localhost:8000
@@ -88,29 +83,31 @@ Frontend (dari `finance-frontend/`):
 
 ```bash
 npm install
+cp .env.example .env.local  # API_BASE_URL=http://127.0.0.1:8000/api
 npm run dev                 # http://localhost:3000
 ```
 
-Panduan lengkap: [docs/getting-started/installation.md](./docs/getting-started/installation.md) dan [environment-setup.md](./docs/getting-started/environment-setup.md).
+Buka `http://localhost:3000` lalu daftar di `/register`. Setelah login, kelola kategori di `/categories`, catat transaksi di `/transactions`, dan susun rencana anggaran per periode di `/budget-periods` (alokasi manual atau rekomendasi, setujui, aktifkan, lalu pantau realisasi & batas belanja harian). Panduan lengkap: [docs/getting-started/installation.md](./docs/getting-started/installation.md) dan [environment-setup.md](./docs/getting-started/environment-setup.md).
 
 ## Environment
 
-Variabel utama backend: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Frontend: `NEXT_PUBLIC_API_URL`. Daftar lengkap di [docs/operations/configuration.md](./docs/operations/configuration.md). Jangan pernah meng-commit berkas `.env`.
+Variabel utama backend: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `FRONTEND_URL`, `SANCTUM_EXPIRATION`. Frontend: `API_BASE_URL` (server-side, bukan `NEXT_PUBLIC_*`). Daftar lengkap di [docs/operations/configuration.md](./docs/operations/configuration.md). Jangan pernah meng-commit berkas `.env`/`.env.local`.
 
 ## Database
 
-Database target: MySQL `finance_db` (dibuat manual). Template `.env.example` bawaan Laravel memakai SQLite, jadi ubah `DB_CONNECTION=mysql` dan `DB_*` di `.env` sebelum migration. Skema aktual (hanya tabel bawaan Laravel: users, sessions, personal_access_tokens, cache, dll.): [docs/database/schema.md](./docs/database/schema.md). Tabel untuk periode, kategori, budget, dan transaksi adalah **rencana**.
+Database target: MySQL `finance_db` (dibuat manual). Template `.env.example` bawaan Laravel memakai SQLite, jadi ubah `DB_CONNECTION=mysql` dan `DB_*` di `.env` sebelum migration. Skema aktual (14 tabel dari 9 migration: 9 tabel bawaan Laravel + `categories` + `transactions` + `budget_periods` + `budgets` + `budget_revisions`): [docs/database/schema.md](./docs/database/schema.md), [data-dictionary.md](./docs/database/data-dictionary.md).
 
 ## Perintah Pengembangan
 
 | Aplikasi | Perintah | Fungsi |
 |---|---|---|
-| Frontend | `npm run dev` / `npm run build` / `npm run start` / `npm run lint` | Dev server, build, production server, lint |
-| Backend | `php artisan serve` / `php artisan migrate` / `php artisan test` | Dev server, migration, test |
+| Frontend | `npm run dev` / `npm run build` / `npm run start` | Dev server, build, production server |
+| Frontend | `npm run lint` / `npm run typecheck` / `npm test` | ESLint, cek TypeScript, unit test Node |
+| Backend | `php artisan serve` / `php artisan migrate` / `php artisan test` | Dev server, migration, test PHPUnit |
 
 ## Pengujian
 
-Backend: `php artisan test` (PHPUnit, SQLite `:memory:`). Frontend: hanya `npm run lint` dan `npm run build`; belum ada test frontend. Lihat [docs/development/testing.md](./docs/development/testing.md).
+Backend: `php artisan test` (PHPUnit, SQLite `:memory:`) — **100 test, 929 assertion** mencakup registrasi, login, logout, profil, kedaluwarsa token, rate limit, CRUD kategori/transaksi, filter/urut/paginasi transaksi, isolasi antar-pengguna, serta periode anggaran, alokasi, rekomendasi, pemantauan, dan riwayat revisi. Frontend: `npm test` (Node test runner bawaan, **54 test**) mencakup validasi, normalisasi error, helper auth/BFF, format nominal/tanggal, validasi keuangan, query filter URL, payload/domain, dan domain anggaran; ditambah `npm run lint`, `npm run typecheck`, dan `npm run build` (terverifikasi 19 Desember 2026). Belum ada suite browser otomatis. Lihat [docs/development/testing.md](./docs/development/testing.md).
 
 ## Dokumentasi
 

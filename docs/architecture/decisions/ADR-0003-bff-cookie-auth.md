@@ -1,9 +1,9 @@
 # ADR-0003: Autentikasi Sanctum melalui BFF Next.js dengan Cookie HttpOnly
 
-- **Status:** Proposed
+- **Status:** Proposed (keputusan sudah diterapkan di source code; persetujuan formal maintainer belum tercatat)
 - **Tanggal:** 2026-12-18
-- **Pengambil keputusan:** (belum ada — direncanaan)
-- **Catatan:** BFF Next.js dengan cookie HttpOnly **belum diimplementasikan**; frontend saat ini hanya halaman landing bawaan, tanpa route handler `/api/auth/*` maupun cookie sesi.
+- **Pengambil keputusan:** (belum ada — direncanakan)
+- **Catatan:** BFF Next.js dengan cookie HttpOnly sudah diimplementasikan untuk `/api/auth/*`, `/api/categories*`, `/api/transactions*`, dan `/api/budget-periods*`; frontend memakai halaman `/login`, `/register`, `/dashboard`, `/categories`, `/transactions`, `/profile`, `/budget-periods`, `/budget-periods/[id]`, dan `/budget-periods/[id]/monitor`.
 
 ## Konteks
 
@@ -32,7 +32,7 @@ Menjadikan server Next.js sebagai Backend-for-Frontend (BFF):
 
 - Positif: permukaan serangan XSS untuk token berkurang; backend tidak perlu mengaktifkan CORS credentials; kontrak API tetap sederhana (`Authorization: Bearer`).
 - Negatif/risiko: route handler Next.js menambah hop latensi dan harus dijaga sinkron dengan kontrak backend; `API_BASE_URL` dan `FRONTEND_URL` harus benar di setiap environment.
-- Tindak lanjut: fitur keuangan Fase 2 wajib memakai pola BFF/server-side yang sama, bukan memanggil Laravel langsung dari browser. Uji HTTPS di production karena cookie `Secure`.
+- Tindak lanjut: fitur keuangan Fase 2 dan Fase 3 wajib memakai pola BFF/server-side yang sama, bukan memanggil Laravel langsung dari browser (lihat [ADR-0004](./ADR-0004-budget-lifecycle-and-monitoring.md)). Uji HTTPS di production karena cookie `Secure`.
 
 ## Bukti & Referensi
 

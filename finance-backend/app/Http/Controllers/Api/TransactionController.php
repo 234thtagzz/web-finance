@@ -7,9 +7,11 @@ use App\Http\Requests\Transaction\ListTransactionsRequest;
 use App\Http\Requests\Transaction\StoreTransactionRequest;
 use App\Http\Requests\Transaction\UpdateTransactionRequest;
 use App\Http\Resources\TransactionResource;
+use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TransactionController extends Controller
 {
@@ -17,7 +19,7 @@ class TransactionController extends Controller
     {
         $filters = $request->validated();
 
-        $query = \App\Models\Transaction::query()
+        $query = Transaction::query()
             ->where('user_id', $request->user()->id)
             ->with('category');
 
@@ -68,7 +70,7 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function destroy(Request $request, int $id): JsonResponse|\Illuminate\Http\Response
+    public function destroy(Request $request, int $id): JsonResponse|Response
     {
         $transaction = $request->user()->transactions()->findOrFail($id);
         $transaction->delete();
@@ -77,7 +79,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * @param  Builder<\App\Models\Transaction>  $query
+     * @param  Builder<Transaction>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyFilters(Builder $query, array $filters): void

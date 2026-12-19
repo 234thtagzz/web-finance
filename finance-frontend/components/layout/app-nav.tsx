@@ -3,6 +3,7 @@
 import {
   ArrowLeftRight,
   LayoutDashboard,
+  PiggyBank,
   Tags,
   UserRound,
   type LucideIcon,
@@ -20,6 +21,7 @@ const items: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transaksi", icon: ArrowLeftRight },
   { href: "/categories", label: "Kategori", icon: Tags },
+  { href: "/budget-periods", label: "Anggaran", icon: PiggyBank },
   { href: "/profile", label: "Profil", icon: UserRound },
 ];
 

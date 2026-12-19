@@ -117,8 +117,7 @@ export function TransactionsView() {
     try {
       await deleteTransaction(deleteTarget.id);
       const deletedLabel = deleteTarget.description ?? `#${deleteTarget.id}`;
-      const shouldStepBack =
-        transactions.length === 1 && meta.current_page > 1 && !hasActiveTransactionFilters(filters);
+      const shouldStepBack = transactions.length === 1 && meta.current_page > 1;
       setDeleteTarget(null);
       setBanner({
         tone: "success",

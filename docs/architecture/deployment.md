@@ -23,4 +23,4 @@ Repository saat ini **tidak memiliki** konfigurasi deployment apa pun: tidak ada
 
 ## Catatan
 
-Karena `finance-frontend/` dan `finance-backend/` masih berstatus gitlink tanpa `.gitmodules` di repo root, proses checkout/deploy di server harus memastikan kedua folder benar-benar terisi sebelum build. Perbaikan struktur repo ini adalah prasyarat otomatisasi deploy (lihat [../project/roadmap.md](../project/roadmap.md)).
+Kedua folder aplikasi (`finance-frontend/` dan `finance-backend/`) sudah menjadi folder biasa dalam satu repo root (ADR-0002), sehingga checkout/deploy cukup mengambil repository ini tanpa inisialisasi submodule. Tetap verifikasi bahwa berkas aplikasi ikut ter-checkout sebelum build.

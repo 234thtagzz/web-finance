@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { readJsonObject } from "@/lib/api/request";
+import { readJsonObject, readOptionalJsonObject } from "@/lib/api/request";
 import { backendRequest } from "@/lib/api/server";
 import {
   forbiddenOriginResponse,
@@ -49,10 +49,15 @@ export function notFoundResourceResponse(): NextResponse {
   );
 }
 
+export interface FinanceProxyOptions {
+  allowEmptyBody?: boolean;
+}
+
 export async function proxyFinanceRequest(
   request: NextRequest,
   backendPath: string,
   method: "GET" | "POST" | "PUT" | "DELETE",
+  options: FinanceProxyOptions = {},
 ): Promise<NextResponse> {
   if (MUTATING_METHODS.has(method) && !isTrustedOrigin(request)) {
     return forbiddenOriginResponse();
@@ -66,14 +71,22 @@ export async function proxyFinanceRequest(
 
   let body: unknown;
 
-  if (method === "POST" || method === "PUT") {
+  if ((method === "POST" || method === "PUT") && options.allowEmptyBody) {
+    const parsedBody = await readOptionalJsonObject(request);
+
+    if (parsedBody === null) {
+      return invalidRequestBodyResponse();
+    }
+
+    body = parsedBody === undefined ? undefined : sanitizeFinancePayload(parsedBody);
+  } else if (method === "POST" || method === "PUT") {
     const parsedBody = await readJsonObject(request);
 
     if (!parsedBody) {
       return invalidRequestBodyResponse();
     }
 
-    body = parsedBody;
+    body = sanitizeFinancePayload(parsedBody);
   }
 
   const result = await backendRequest(

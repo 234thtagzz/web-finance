@@ -4,12 +4,12 @@
 
 Dokumentasi proyek **Personal Finance Management** disusun mengikuti kerangka [Diátaxis](https://diataxis.fr/): tutorial (belajar), panduan how-to (menyelesaikan tugas), referensi teknis (fakta presisi), dan penjelasan (konsep & keputusan). Seluruh isi ditulis dalam Bahasa Indonesia dan **diverifikasi terhadap source code aktual**.
 
-<p style="margin-top: 1rem; color: #ff0000; font-weight: 900; text-transform: uppercase; border: 3px solid #ff0000; padding: 0.5rem; display: inline-block;">
-PROYEK MASIH TAHAP INISIALISASI — HANYA `GET /api/user` TERSEDIA, FITUR MAHASISWA BELUM ADA
+<p style="margin-top: 1rem; color: #b91c1c; font-weight: 900; text-transform: uppercase; border: 3px solid #b91c1c; padding: 0.5rem; display: inline-block;">
+FASE 1 (AUTENTIKASI), FASE 2 (KATEGORI + TRANSAKSI), DAN FASE 3 (PERIODE ANGGARAN, REKOMENDASI, PEMANTAUAN) SELESAI — GRAFIK/AGREGASI DASHBOARD LANJUTAN DAN EKSPOR BELUM DIIMPLEMENTASIKAN
 </p>
 
 <p style="margin-top: 1rem; font-size: 0.9rem;">
-Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber kebenaran status implementasi. Semua fitur periode uang saku, alokasi kategori, dan sisa aman per hari adalah **rencana**, belum diimplementasikan.
+Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber kebenaran status implementasi. Fase 1 (autentikasi), Fase 2 (kategori + transaksi), dan Fase 3 (periode anggaran, alokasi manual, rekomendasi deterministik, persetujuan/aktivasi, riwayat revisi, ringkasan/pemantauan harian, panel anggaran aktif di dashboard) sudah terimplementasi. Grafik tren bulanan, ekspor laporan, dan fitur operasional produksi masih rencana.
 </p>
 
 </div>
@@ -39,10 +39,10 @@ Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber keben
 | Dokumen | Isi |
 |---|---|
 | [api/README.md](./api/README.md) | Ringkasan API & cara membaca spesifikasi |
-| [api/openapi.yaml](./api/openapi.yaml) | Spesifikasi OpenAPI 3.1 (hanya endpoint aktual + rencana) |
+| [api/openapi.yaml](./api/openapi.yaml) | Spesifikasi OpenAPI 3.1 (29 operasi endpoint aktual) |
 | [api/errors.md](./api/errors.md) | Format error & kode status |
 | [api/conventions.md](./api/conventions.md) | Konvensi request/response |
-| [database/data-dictionary.md](./database/data-dictionary.md) | Kamus data per tabel/kolom (aktual + rencana) |
+| [database/data-dictionary.md](./database/data-dictionary.md) | Kamus data per tabel/kolom aktual (14 tabel) |
 | [database/schema.md](./database/schema.md) | Skema aktual + ERD aktual |
 | [operations/configuration.md](./operations/configuration.md) | Referensi variabel environment & konfigurasi |
 

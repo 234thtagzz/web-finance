@@ -76,6 +76,16 @@ class CategoryController extends Controller
             ], 422);
         }
 
+        if ($category->budgets()->exists()) {
+            return response()->json([
+                'message' => 'Kategori tidak dapat dihapus karena masih digunakan pada anggaran.',
+                'code' => 'CATEGORY_IN_USE',
+                'errors' => [
+                    'category' => ['Kategori masih digunakan oleh alokasi anggaran.'],
+                ],
+            ], 422);
+        }
+
         $category->delete();
 
         return response()->noContent();

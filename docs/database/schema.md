@@ -1,18 +1,23 @@
-# Skema Database Aktual & Rencana
+# Skema Database Aktual
 
-Dokumen ini memuat dua bagian terpisah:
+Dokumen ini hanya memuat tabel yang dibuat oleh migration yang benar-benar ada di `finance-backend/database/migrations/`.
 
-1. **Skema Aktual** — tabel yang dibuat oleh migration yang benar-benar ada.
-2. **Skema Rencana** — tabel untuk fitur mahasiswa (periode, kategori, transaksi, budget) yang **belum ada** migration-nya.
-
----
-
-## 1. Skema Aktual (dari Migration)
+## ERD Aktual (dari Migration)
 
 ```mermaid
 erDiagram
     users ||--o{ personal_access_tokens : "tokenable (polimorfik)"
     users ||--o{ sessions : "user_id (nullable, terindeks)"
+    users ||--o{ categories : "user_id (cascade)"
+    users ||--o{ transactions : "user_id (cascade)"
+    categories ||--o{ transactions : "category_id (restrict)"
+    users ||--o{ budget_periods : "user_id (cascade)"
+    budget_periods ||--o{ budgets : "budget_period_id (cascade)"
+    categories ||--o{ budgets : "category_id (restrict)"
+    users ||--o{ budget_revisions : "user_id (cascade)"
+    budget_periods ||--o{ budget_revisions : "budget_period_id (cascade)"
+    budgets ||--o{ budget_revisions : "budget_id (nullable, nullOnDelete)"
+    categories ||--o{ budget_revisions : "category_id (nullable, nullOnDelete)"
     users {
         bigint id PK
         varchar name
@@ -45,6 +50,62 @@ erDiagram
         text abilities
         timestamp last_used_at
         timestamp expires_at
+    }
+    categories {
+        bigint id PK
+        bigint user_id FK
+        varchar name
+        enum type
+        timestamp created_at
+        timestamp updated_at
+    }
+    transactions {
+        bigint id PK
+        bigint user_id FK
+        bigint category_id FK
+        decimal amount
+        varchar description
+        date date
+        timestamp created_at
+        timestamp updated_at
+    }
+    budget_periods {
+        bigint id PK
+        bigint user_id FK
+        varchar name
+        date start_date
+        date end_date
+        decimal initial_amount
+        enum status
+        timestamp approved_at
+        timestamp activated_at
+        timestamp completed_at
+        timestamp created_at
+        timestamp updated_at
+    }
+    budgets {
+        bigint id PK
+        bigint budget_period_id FK
+        bigint category_id FK
+        decimal planned_amount
+        decimal alert_threshold
+        timestamp created_at
+        timestamp updated_at
+    }
+    budget_revisions {
+        bigint id PK
+        bigint budget_period_id FK
+        bigint budget_id FK "nullable"
+        bigint user_id FK
+        bigint category_id FK "nullable"
+        varchar category_name
+        varchar action
+        decimal planned_amount_before "nullable"
+        decimal planned_amount_after "nullable"
+        decimal alert_threshold_before "nullable"
+        decimal alert_threshold_after "nullable"
+        timestamp created_at
+        timestamp updated_at
     }
     cache {
         varchar key PK
@@ -88,7 +149,7 @@ erDiagram
     }
 ```
 
-### Ringkasan Tabel Aktual
+## Ringkasan per Tabel
 
 | Tabel | PK | Unique | Index penting |
 |---|---|---|---|
@@ -96,79 +157,17 @@ erDiagram
 | `password_reset_tokens` | `email` | — | — |
 | `sessions` | `id` | — | `user_id`, `last_activity` |
 | `personal_access_tokens` | `id` | `token` | `expires_at`; `(tokenable_type, tokenable_id)` polimorfik |
+| `categories` | `id` | `(user_id, type, name)` | FK `user_id` cascade |
+| `transactions` | `id` | — | `(user_id, date)`, `(user_id, category_id, date)`, `(category_id, date)` |
+| `budget_periods` | `id` | — | `(user_id, status)`, `(user_id, start_date, end_date)` |
+| `budgets` | `id` | `(budget_period_id, category_id)` (unique) | `category_id`; unique index juga mencegah alokasi ganda kategori per periode |
+| `budget_revisions` | `id` | — | `(budget_period_id, created_at)` |
 | `cache` | `key` | — | `expiration` |
 | `cache_locks` | `key` | — | `expiration` |
 | `jobs` | `id` | — | `queue` |
 | `job_batches` | `id` | — | — |
 | `failed_jobs` | `id`, `uuid` unique | `uuid` | komposit `(connection, queue, failed_at)` |
 
----
+Total 14 tabel dari 9 berkas migration. Transaksi **tidak** memiliki kolom `type`; tipe transaksi diturunkan dari `categories.type`. Detail kolom, nullabilitas, dan default: [data-dictionary.md](./data-dictionary.md).
 
-## 2. Skema Rencana (BELUM ADA Migration)
-
-Tabel berikut adalah **rencana** untuk fitur mahasiswa. Tidak ada migration, model, maupun endpoint yang mendukungnya. Jangan menganggap skema ini sudah berlaku.
-
-```mermaid
-erDiagram
-    users ||--o{ periods : "user_id (cascade)"
-    users ||--o{ categories : "user_id (cascade)"
-    users ||--o{ transactions : "user_id (cascade)"
-    periods ||--o{ transactions : "period_id (cascade)"
-    periods ||--o{ budgets : "period_id (cascade)"
-    categories ||--o{ transactions : "category_id (restrict)"
-    categories ||--o{ budgets : "category_id (restrict)"
-    budgets ||--o{ transactions : "digunakan untuk perhitungan sisa"
-    periods {
-        bigint id PK
-        bigint user_id FK
-        varchar name
-        decimal total_amount
-        date start_date
-        date end_date
-        enum status
-        timestamp created_at
-        timestamp updated_at
-    }
-    categories {
-        bigint id PK
-        bigint user_id FK
-        varchar name
-        enum type "income/expense"
-        varchar color
-        boolean is_default
-        timestamp created_at
-        timestamp updated_at
-    }
-    budgets {
-        bigint id PK
-        bigint period_id FK
-        bigint category_id FK
-        decimal allocated_amount
-        timestamp created_at
-        timestamp updated_at
-    }
-    transactions {
-        bigint id PK
-        bigint period_id FK
-        bigint category_id FK
-        decimal amount
-        enum type "income/expense"
-        date transaction_date
-        text description
-        timestamp created_at
-        timestamp updated_at
-    }
-```
-
-### Rekomendasi Perilaku Hapus (Rencana)
-
-| Relasi | Perilaku yang Direkomendasikan | Alasan |
-|---|---|---|
-| `users` → `periods` | `onDelete('cascade')` | Periode milik pengguna, ikut terhapus |
-| `users` → `categories` | `onDelete('cascade')` | Kategori milik pengguna |
-| `periods` → `transactions` | `onDelete('cascade')` | Transaksi terikat periode |
-| `periods` → `budgets` | `onDelete('cascade')` | Budget terikat periode |
-| `categories` → `transactions` | `onDelete('restrict')` | Tidak bisa hapus kategori yang masih pakai |
-| `categories` → `budgets` | `onDelete('restrict')` | Tidak bisa hapus kategori yang masih pakai |
-
-Detail kolom, nullabilitas, dan default: [data-dictionary.md](./data-dictionary.md).
+Tidak ada tabel rencana produk yang belum memiliki migration; fitur anggaran diimplementasikan dengan tabel `budget_periods`, `budgets`, dan `budget_revisions`.

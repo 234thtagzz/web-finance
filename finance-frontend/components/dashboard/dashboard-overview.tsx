@@ -1,10 +1,18 @@
-import { ArrowLeftRight, ArrowRight, Tags } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, PiggyBank, Tags } from "lucide-react";
 import Link from "next/link";
+import { ActiveBudgetPanel } from "@/components/dashboard/active-budget-panel";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { getFirstName } from "@/lib/utils/user";
 import type { User } from "@/types/auth";
 
 const quickLinks = [
+  {
+    href: "/budget-periods",
+    title: "Rencanakan anggaran",
+    description: "Buat periode anggaran, alokasikan dana per kategori, dan pantau realisasinya.",
+    icon: PiggyBank,
+    accent: "bg-primary",
+  },
   {
     href: "/transactions",
     title: "Catat transaksi",
@@ -38,7 +46,7 @@ export function DashboardOverview({ user }: { user: User }) {
           />
           <div className="relative z-10 flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="neo-chip bg-surface">Fase 2 — Inti keuangan</span>
+              <span className="neo-chip bg-surface">Fase 3 — Anggaran & pemantauan</span>
               <span className="neo-chip bg-accent-green">Sesi aktif</span>
             </div>
             <h1 className="font-display text-3xl font-bold leading-[1.02] tracking-tight sm:text-5xl">
@@ -47,17 +55,18 @@ export function DashboardOverview({ user }: { user: User }) {
               {firstName}.
             </h1>
             <p className="max-w-[52ch] text-base font-medium leading-relaxed text-ink/85">
-              Catat pemasukan dan pengeluaranmu, lalu kelompokkan dalam kategori pribadi.
-              Semua data keuanganmu terpisah dan hanya dapat diakses dari akun ini.
+              Catat pemasukan dan pengeluaran, kelompokkan dalam kategori, lalu
+              susun rencana anggaran per periode dan pantau realisasinya. Semua
+              data keuanganmu terpisah dan hanya dapat diakses dari akun ini.
             </p>
             <div className="mt-2 flex flex-wrap gap-3">
               <Link href="/transactions" className="neo-btn neo-btn-surface">
                 <ArrowLeftRight aria-hidden="true" className="size-5" />
                 <span>Lihat transaksi</span>
               </Link>
-              <Link href="/categories" className="neo-btn bg-accent-green">
-                <Tags aria-hidden="true" className="size-5" />
-                <span>Kelola kategori</span>
+              <Link href="/budget-periods" className="neo-btn bg-accent-green">
+                <PiggyBank aria-hidden="true" className="size-5" />
+                <span>Rencanakan anggaran</span>
               </Link>
             </div>
           </div>
@@ -73,7 +82,7 @@ export function DashboardOverview({ user }: { user: User }) {
             Mulai dari sini
           </h2>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {quickLinks.map(({ href, title, description, icon: Icon, accent }) => (
             <Link
               key={href}
@@ -101,15 +110,7 @@ export function DashboardOverview({ user }: { user: User }) {
         </div>
       </section>
 
-      <section className="neo-card flex flex-col gap-2 border-dashed bg-surface/70 p-5 sm:p-6">
-        <span className="neo-chip w-fit bg-surface">Fase 3</span>
-        <h2 className="font-display text-lg font-bold">Ringkasan dan grafik keuangan</h2>
-        <p className="max-w-[65ch] text-sm leading-relaxed text-muted">
-          Ringkasan saldo, grafik bulanan, dan anggaran direncanakan untuk Fase 3.
-          Transaksi dan kategori yang kamu catat sekarang akan menjadi dasar fitur
-          tersebut.
-        </p>
-      </section>
+      <ActiveBudgetPanel />
     </div>
   );
 }

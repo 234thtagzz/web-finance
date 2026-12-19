@@ -1,10 +1,8 @@
 # Kamus Data
 
-Referensi kolom per tabel. Tabel ditandai **[Aktual]** (ada di migration) atau **[Rencana]** (belum ada migration). Sumber aktual: berkas migration di `finance-backend/database/migrations/`.
+Referensi kolom per tabel aktual. Sumber: berkas migration di `finance-backend/database/migrations/`. `NULL` pada kolom "Nullable" berarti kolom boleh kosong; "—" berarti tidak berlaku/tidak terdefinisi di migration.
 
-## Tabel Aktual
-
-### `users` — `[Aktual]` — `0001_01_01_000000_create_users_table`
+## `users` — `0001_01_01_000000_create_users_table`
 
 | Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
 |---|---|---|---|---|
@@ -16,7 +14,7 @@ Referensi kolom per tabel. Tabel ditandai **[Aktual]** (ada di migration) atau *
 | `remember_token` | varchar | Ya | — | Token remember-me (tersembunyi) |
 | `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
 
-### `password_reset_tokens`
+## `password_reset_tokens`
 
 | Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
 |---|---|---|---|---|
@@ -24,7 +22,7 @@ Referensi kolom per tabel. Tabel ditandai **[Aktual]** (ada di migration) atau *
 | `token` | varchar | Tidak | — | Token reset |
 | `created_at` | timestamp | Ya | — | Waktu dibuat |
 
-### `sessions`
+## `sessions`
 
 | Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
 |---|---|---|---|---|
@@ -35,7 +33,7 @@ Referensi kolom per tabel. Tabel ditandai **[Aktual]** (ada di migration) atau *
 | `payload` | longtext | Tidak | — | Data sesi |
 | `last_activity` | int | Tidak | INDEX | Aktivitas terakhir |
 
-### `personal_access_tokens` — `[Aktual]` — `2026_12_18_055314_create_personal_access_tokens_table`
+## `personal_access_tokens` — `2026_12_18_055314_create_personal_access_tokens_table`
 
 | Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
 |---|---|---|---|---|
@@ -49,7 +47,71 @@ Referensi kolom per tabel. Tabel ditandai **[Aktual]** (ada di migration) atau *
 | `expires_at` | timestamp | Ya | INDEX | Kedaluwarsa |
 | `created_at` / `updated_at` | timestamp | Ya | — | Jejak waktu |
 
-### `cache` & `cache_locks` — `[Aktual]` — `0001_01_01_000001_create_cache_table`
+## `categories` — `2026_12_19_000001_create_categories_table`
+
+| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
+|---|---|---|---|---|
+| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas kategori |
+| `user_id` | bigint unsigned | Tidak | FK `users.id` ON DELETE CASCADE | Pemilik kategori; selalu diisi dari pengguna terautentikasi |
+| `name` | varchar(50) | Tidak | UNIQUE `(user_id, type, name)` | Nama kategori; di-trim dan unik tanpa membedakan huruf besar/kecil per pengguna+tipe |
+| `type` | enum(`income`,`expense`) | Tidak | — | Tipe kategori; menentukan tipe transaksi turunannya |
+| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
+
+## `transactions` — `2026_12_19_000002_create_transactions_table`
+
+| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
+|---|---|---|---|---|
+| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas transaksi |
+| `user_id` | bigint unsigned | Tidak | FK `users.id` ON DELETE CASCADE | Pemilik transaksi; selalu diisi dari pengguna terautentikasi |
+| `category_id` | bigint unsigned | Tidak | FK `categories.id` ON DELETE RESTRICT | Kategori transaksi; harus milik pengguna yang sama |
+| `amount` | decimal(15,2) | Tidak | — | Nominal positif; divalidasi sebagai string aman tanpa konversi floating point, dirender sebagai string di API |
+| `description` | varchar(255) | Ya | — | Keterangan opsional; di-trim, string kosong disimpan `null` |
+| `date` | date | Tidak | INDEX `(user_id, date)`, `(user_id, category_id, date)`, `(category_id, date)` | Tanggal transaksi (`YYYY-MM-DD`); tidak ada kolom `type` (diturunkan dari `categories.type`) |
+| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
+
+## `budget_periods` — `2026_12_19_000003_create_budget_periods_table`
+
+| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
+|---|---|---|---|---|
+| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas periode anggaran |
+| `user_id` | bigint unsigned | Tidak | FK `users.id` ON DELETE CASCADE | Pemilik periode; diisi dari pengguna terautentikasi |
+| `name` | varchar(100) | Tidak | — | Nama periode; di-trim, 2–100 karakter |
+| `start_date` | date | Tidak | INDEX `(user_id, start_date, end_date)` | Tanggal mulai inklusif |
+| `end_date` | date | Tidak | INDEX yang sama | Tanggal selesai inklusif; `>= start_date`; rentang tidak boleh tumpang tindih per pengguna |
+| `initial_amount` | decimal(15,2) | Tidak | — | Dana awal periode; non-negatif; dihitung sebagai integer sen |
+| `status` | enum(`draft`,`active`,`completed`) | Tidak | default `draft`, INDEX `(user_id, status)` | Status siklus hidup; hanya satu `active` per pengguna |
+| `approved_at` | timestamp | Ya | — | Waktu persetujuan rencana draf (dibatalkan bila alokasi draf diubah) |
+| `activated_at` | timestamp | Ya | — | Waktu periode diaktifkan |
+| `completed_at` | timestamp | Ya | — | Waktu periode diselesaikan |
+| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
+
+## `budgets` — `2026_12_19_000004_create_budgets_table`
+
+| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
+|---|---|---|---|---|
+| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas alokasi |
+| `budget_period_id` | bigint unsigned | Tidak | FK `budget_periods.id` ON DELETE CASCADE | Periode pemilik alokasi |
+| `category_id` | bigint unsigned | Tidak | FK `categories.id` ON DELETE RESTRICT, INDEX | Kategori pengeluaran pengguna; unik per `(budget_period_id, category_id)` |
+| `planned_amount` | decimal(15,2) | Tidak | — | Jumlah rencana alokasi; total per periode ≤ dana awal |
+| `alert_threshold` | decimal(5,2) | Tidak | default `80` | Persentase ambang peringatan 1–100 |
+| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
+
+## `budget_revisions` — `2026_12_19_000005_create_budget_revisions_table`
+
+| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
+|---|---|---|---|---|
+| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas revisi |
+| `budget_period_id` | bigint unsigned | Tidak | FK `budget_periods.id` ON DELETE CASCADE, INDEX `(budget_period_id, created_at)` | Periode terkait |
+| `budget_id` | bigint unsigned | Ya | FK `budgets.id` ON DELETE SET NULL | Alokasi terkait (menjadi null bila alokasi dihapus) |
+| `user_id` | bigint unsigned | Tidak | FK `users.id` ON DELETE CASCADE | Aktor pemilik periode |
+| `category_id` | bigint unsigned | Ya | FK `categories.id` ON DELETE SET NULL | Kategori terkait (nullable bila kategori dihapus) |
+| `category_name` | varchar(50) | Tidak | — | Snapshot nama kategori saat revisi dibuat |
+| `action` | varchar(20) | Tidak | — | `created`, `updated`, atau `deleted` |
+| `planned_amount_before` / `planned_amount_after` | decimal(15,2) | Ya | — | Nominal sebelum/sesudah (null untuk sisi yang tidak ada) |
+| `alert_threshold_before` / `alert_threshold_after` | decimal(5,2) | Ya | — | Ambang sebelum/sesudah |
+| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
+
+## `cache` & `cache_locks` — `0001_01_01_000001_create_cache_table`
 
 | Tabel | Kolom | Tipe | Nullable | Kunci | Keterangan |
 |---|---|---|---|---|---|
@@ -60,7 +122,7 @@ Referensi kolom per tabel. Tabel ditandai **[Aktual]** (ada di migration) atau *
 | `cache_locks` | `owner` | varchar | Tidak | — | Pemilik lock |
 | `cache_locks` | `expiration` | bigint | Tidak | INDEX | Kedaluwarsa |
 
-### `jobs`, `job_batches`, `failed_jobs` — `[Aktual]` — `0001_01_01_000002_create_jobs_table`
+## `jobs`, `job_batches`, `failed_jobs` — `0001_01_01_000002_create_jobs_table`
 
 | Tabel | Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
 |---|---|---|---|---|---|
@@ -81,54 +143,4 @@ Referensi kolom per tabel. Tabel ditandai **[Aktual]** (ada di migration) atau *
 | `failed_jobs` | `payload`, `exception` | longtext | Tidak | — | Data & jejak error |
 | `failed_jobs` | `failed_at` | timestamp | Tidak | `useCurrent()` | Waktu gagal; index komposit `(connection, queue, failed_at)` |
 
----
-
-## Tabel Rencana (BELUM ADA Migration)
-
-### `periods` — `[Rencana]`
-
-| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
-|---|---|---|---|---|
-| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas periode |
-| `user_id` | bigint unsigned | Tidak | FK → `users.id` | Pemilik periode |
-| `name` | varchar | Tidak | — | Nama periode (contoh: "Uang Saku Desember 2026") |
-| `total_amount` | decimal(15,2) | Tidak | — | Total dana jatah uang saku |
-| `start_date` | date | Tidak | — | Tanggal mulai periode |
-| `end_date` | date | Tidak | — | Tanggal akhir periode |
-| `status` | enum (`active`, `closed`, `archived`) | Tidak | `active` | Status periode |
-| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
-
-### `categories` — `[Rencana]`
-
-| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
-|---|---|---|---|---|
-| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas kategori |
-| `user_id` | bigint unsigned | Tidak | FK → `users.id` | Pemilik kategori |
-| `name` | varchar | Tidak | — | Nama kategori (makanan, transportasi, kos, dll.) |
-| `type` | enum (`income`, `expense`) | Tidak | — | Tipe kategori |
-| `color` | varchar | Ya | — | Warna kategori untuk UI |
-| `is_default` | boolean | Tidak | `false` | Apakah kategori bawaan sistem |
-| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
-
-### `budgets` — `[Rencana]`
-
-| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
-|---|---|---|---|---|
-| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas budget |
-| `period_id` | bigint unsigned | Tidak | FK → `periods.id` | Periode terkait |
-| `category_id` | bigint unsigned | Tidak | FK → `categories.id` | Kategori terkait |
-| `allocated_amount` | decimal(15,2) | Tidak | — | Dana yang dialokasikan |
-| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
-
-### `transactions` — `[Rencana]`
-
-| Kolom | Tipe | Nullable | Kunci/Default | Keterangan |
-|---|---|---|---|---|
-| `id` | bigint unsigned | Tidak | PK, auto-increment | Identitas transaksi |
-| `period_id` | bigint unsigned | Tidak | FK → `periods.id` | Periode terkait |
-| `category_id` | bigint unsigned | Tidak | FK → `categories.id` | Kategori terkait |
-| `amount` | decimal(15,2) | Tidak | — | Nominal transaksi |
-| `type` | enum (`income`, `expense`) | Tidak | — | Tipe transaksi |
-| `transaction_date` | date | Tidak | — | Tanggal transaksi |
-| `description` | text | Ya | — | Keterangan opsional |
-| `created_at` / `updated_at` | timestamp | Ya | `timestamps()` | Jejak waktu |
+Semua tabel aktual telah tercantum di atas (14 tabel dari 9 migration). Tidak ada tabel rencana terpisah yang belum dimigrasikan.

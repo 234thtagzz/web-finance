@@ -2,11 +2,11 @@
 
 ## Pola Arsitektur
 
-Proyek memakai pola **monorepo terdekopling (decoupled monorepo)**: frontend dan backend adalah dua aplikasi mandiri dalam satu repository, berkomunikasi lewat REST API. Frontend tidak mengakses database secara langsung; backend adalah satu-satunya pemilik data.
+Proyek memakai pola **monorepo terdekopling (decoupled monorepo)**: frontend dan backend adalah dua aplikasi mandiri dalam satu repository, berkomunikasi lewat REST API. Frontend tidak mengakses database secara langsung; backend adalah satu-satunya pemilik data dan perhitungan keuangan.
 
 ```text
 web-finance/
-├── finance-frontend/   # Next.js App Router (port 3000)
+├── finance-frontend/   # Next.js App Router (port 3000) — UI + BFF /api/auth/*, /api/categories*, /api/transactions*, /api/budget-periods*
 ├── finance-backend/    # Laravel REST API (port 8000)
 ├── docs/               # Dokumentasi ini
 └── README.md, CONTRIBUTING.md, CHANGELOG.md, SECURITY.md
@@ -16,21 +16,28 @@ web-finance/
 
 | Layer | Tanggung jawab | Bukti implementasi |
 |---|---|---|
-| Frontend (UI) | Rendering UI, routing halaman | `app/layout.tsx`, `app/page.tsx` (landing bawaan Next.js) |
-| Communication | HTTP/JSON, Bearer Token, CORS | `config/cors.php` |
-| Backend | Routing API, autentikasi Sanctum, logika bisnis dasar | `routes/api.php` (1 route: `GET /user`), `app/Models/User.php` |
-| Database | Penyimpanan data MySQL | 4 berkas migration (9 tabel bawaan Laravel) |
-| Visual | Tidak ada design system kustom; Tailwind bawaan | `app/globals.css` |
+| Frontend (UI) | Rendering UI, routing halaman, form auth/keuangan, state sesi dan filter URL, tampilan periode/alokasi/rekomendasi/pemantauan | `app/(auth)/*`, `app/{dashboard,categories,transactions,profile,budget-periods}/**`, `components/{layout,ui,auth,categories,transactions,profile,dashboard,budget-periods}/`, `lib/finance/*` |
+| BFF Next.js | Proxy same-origin `/api/auth/*`, `/api/categories*`, `/api/transactions*`, `/api/budget-periods*`; token di cookie `HttpOnly`, cek origin mutasi, sanitasi payload/respons, validasi ID, query GET dipertahankan | `app/api/**`, `lib/auth/*`, `lib/api/finance-proxy.ts`, `lib/api/request.ts`, `lib/finance/payload.ts` |
+| Communication | HTTP/JSON server-ke-server, Bearer Token, CORS origin tunggal | `lib/api/server.ts`, `config/cors.php` |
+| Backend | Routing API (29 operasi), autentikasi Sanctum, validasi Form Request, rate limit, isolasi data per pengguna, CRUD kategori/transaksi, aturan domain anggaran & pemantauan di service | `routes/api.php`, `app/Http/Controllers/Api/`, `app/Http/Requests/`, `app/Http/Resources/`, `app/Services/Budget/`, `app/Support/Money.php` |
+| Database | Penyimpanan data MySQL (`finance_db`) | 9 berkas migration (14 tabel) |
+| Visual | Design system Neo-Brutalism terpusat (token warna, border tebal, hard shadow) | `app/globals.css`, komponen `components/**` |
 
 ## Yang Membedakan "Aktual" vs "Usulan"
 
 Dokumentasi ini secara ketat memisahkan:
 
-- **Aktual** — dapat dibuktikan dari source code saat ini.
-- **Usulan/Direncanakan** — kebutuhan produk untuk mahasiswa (periode uang saku, alokasi kategori, transaksi, budget, sisa aman per hari) yang **belum diimplementasikan**. Tidak pernah digambar sebagai komponen yang sudah ada.
+- **Aktual** — dapat dibuktikan dari source code saat ini (Fase 1 + Fase 2 + Fase 3): autentikasi, kategori, transaksi, periode anggaran fleksibel, alokasi per kategori, rekomendasi deterministik, persetujuan/aktivasi/penyelesaian, riwayat revisi, ringkasan pemantauan server-side, dan panel anggaran aktif di dashboard.
+- **Usulan/Direncanakan** — kebutuhan produk yang belum diimplementasikan: grafik tren bulanan/agregasi dashboard lintas periode, ekspor laporan CSV/PDF, verifikasi email/reset kata sandi, manajemen sesi perangkat, dan ubah profil (ditandai eksplisit, tidak pernah digambar sebagai komponen yang sudah ada).
 
 Diagram C4 aktual: [system-context.md](./system-context.md), [container-architecture.md](./container-architecture.md), [component-architecture.md](./component-architecture.md).
 
 ## Keputusan Arsitektur
 
-Keputusan penting dicatat sebagai ADR di [decisions/](./decisions/README.md). Saat ini belum ada ADR terbit karena riwayat keputusan proyek belum didokumentasikan.
+Keputusan penting dicatat sebagai ADR di [decisions/](./decisions/README.md):
+
+- ADR-0002 — meratakan gitlink menjadi folder biasa dalam satu repo.
+- ADR-0003 — autentikasi Sanctum melalui BFF Next.js dengan cookie `HttpOnly`; Fase 2 dan Fase 3 mengikuti pola BFF yang sama.
+- ADR-0004 — siklus hidup periode anggaran, alokasi, rekomendasi deterministik, revisi, dan pemantauan berbasis tanggal transaksi dengan uang integer sen.
+
+Detail status per fitur: [../project/status.md](../project/status.md).
