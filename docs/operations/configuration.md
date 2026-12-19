@@ -7,7 +7,7 @@ Dokumen ini hanya mencantumkan **nama** variabel dan pengaturan — tidak pernah
 | Grup | Variabel |
 |---|---|
 | Aplikasi | `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`, `APP_LOCALE`, `APP_FALLBACK_LOCALE`, `APP_FAKER_LOCALE`, `APP_MAINTENANCE_DRIVER` |
-| CORS &amp; autentikasi | `FRONTEND_URL` (origin diizinkan CORS, default `http://localhost:3000`), `SANCTUM_EXPIRATION` (menit, default `1440`; `<= 0` menonaktifkan kedaluwarsa) |
+| CORS & autentikasi | `FRONTEND_URL` (origin diizinkan CORS, default `http://localhost:3000`), `SANCTUM_EXPIRATION` (menit, default `1440`; `<= 0` menonaktifkan kedaluwarsa) |
 | Keamanan kata sandi | `BCRYPT_ROUNDS` |
 | Logging | `LOG_CHANNEL`, `LOG_STACK`, `LOG_DEPRECATIONS_CHANNEL`, `LOG_LEVEL` |
 | Database | `DB_CONNECTION`, dan — setelah ditambahkan manual untuk MySQL — `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` |
@@ -20,7 +20,7 @@ Variabel opsional lain yang dibaca konfigurasi: `SANCTUM_STATEFUL_DOMAINS`, `SAN
 
 | Variabel | Kegunaan |
 |---|---|
-| `API_BASE_URL` | Basis URL Laravel API yang dipanggil **server-side** oleh BFF `/api/auth/*` dan Server Component `/dashboard` (default `http://127.0.0.1:8000/api`) |
+| `API_BASE_URL` | Basis URL Laravel API yang dipanggil **server-side** oleh BFF `/api/auth/*`, `/api/categories*`, `/api/transactions*`, `/api/budget-periods/**`, dan Server Component terproteksi (default `http://127.0.0.1:8000/api`) |
 
 `API_BASE_URL` tidak memakai awalan `NEXT_PUBLIC_` sehingga tidak terekspos ke browser.
 
@@ -36,6 +36,6 @@ Variabel opsional lain yang dibaca konfigurasi: `SANCTUM_STATEFUL_DOMAINS`, `SAN
 | `bootstrap/app.php` | health check | `GET /up` |
 | `lib/auth/constants.ts` | nama cookie sesi | `finance_session` |
 | `lib/auth/cookie-options.ts` | atribut cookie | `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` saat `NODE_ENV=production` |
-| `AppServiceProvider.php` | rate limiter | login 10/menit per email+IP &amp; 30/menit per IP; register 10/menit per IP |
+| `AppServiceProvider.php` | rate limiter | login 10/menit per email+IP & 30/menit per IP; register 10/menit per IP; finance 120/menit per user_id (fallback IP) |
 
-Panduan mengisi nilai lokal: [../getting-started/environment-setup.md](../getting-started/environment-setup.md).
+Tidak ada variabel environment khusus anggaran: aturan (satu periode aktif, ambang default 80%, batas 3 periode riwayat rekomendasi) berada di kode `app/Services/Budget/`. Panduan mengisi nilai lokal: [../getting-started/environment-setup.md](../getting-started/environment-setup.md).

@@ -113,7 +113,7 @@ export function RegisterForm() {
       };
       setFieldErrors(serverErrors);
       setFormError(normalized.message);
-      focusFirstError(serverErrors);
+      window.setTimeout(() => focusFirstError(serverErrors), 0);
     } finally {
       setIsSubmitting(false);
     }

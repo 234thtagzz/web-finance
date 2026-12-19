@@ -28,13 +28,13 @@ sequenceDiagram
 
 Registrasi (`/api/auth/register` → `POST /api/register`) mengikuti alur yang sama dengan status `201`. Route handler POST memeriksa `Origin` terhadap `Host` dan menolak origin asing dengan `403 FORBIDDEN` sebagai pertahanan CSRF tambahan di luar `SameSite=Lax`.
 
-## Mengakses Halaman Terproteksi (`/dashboard`)
+## Mengakses Halaman Terproteksi (`/dashboard`, `/categories`, `/transactions`, `/profile`, `/budget-periods`, `/budget-periods/[id]`, `/budget-periods/[id]/monitor`)
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant Proxy as proxy.ts (matcher /dashboard)
-    participant SC as Server Component /dashboard
+    participant Proxy as proxy.ts (matcher halaman terproteksi)
+    participant SC as Server Component halaman
     participant API as Laravel GET /api/user
 
     B->>Proxy: GET /dashboard (cookie finance_session)
@@ -45,12 +45,12 @@ sequenceDiagram
         SC->>API: GET /api/user<br/>Authorization: Bearer <token>
         alt token valid
             API-->>SC: 200 {data: user}
-            SC-->>B: 200 HTML dashboard (nama, email, ID, tanggal)
+            SC-->>B: 200 HTML halaman (shell + data)
         else 401 token tidak valid/kedaluwarsa
             API-->>SC: 401 UNAUTHENTICATED
             SC-->>B: redirect /login
         else backend tidak tersedia
-            SC-->>B: 200 state "Dashboard belum dapat dimuat" + tombol coba lagi
+            SC-->>B: 200 state "belum dapat dimuat" + tombol coba lagi
         end
     end
 ```
@@ -84,7 +84,7 @@ sequenceDiagram
     BFF-->>B: 200 {message:"Logout berhasil."}<br/>Set-Cookie: finance_session=; Max-Age=0
 ```
 
-- Axios (`lib/api/client.ts`) memanggil URL same-origin `/api/auth/*` dengan `withCredentials: true`; interceptor `401` memancarkan event `auth:unauthorized` untuk endpoint non-auth agar `AuthProvider` mereset state.
+- Axios (`lib/api/client.ts`) memanggil URL same-origin `/api/auth/*`, `/api/categories*`, `/api/transactions*`, dan `/api/budget-periods/**` dengan `withCredentials: true`; interceptor `401` memancarkan event `auth:unauthorized` untuk endpoint non-auth agar `AuthProvider` mereset state.
 - `AuthProvider` tidak pernah membaca atau menyimpan token di `localStorage`/JavaScript; satu-satunya sumber identitas adalah `/api/auth/me`.
 - Logout di BFF selalu menghapus cookie meskipun panggilan ke backend gagal atau token sudah tidak valid.
 

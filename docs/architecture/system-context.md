@@ -4,12 +4,12 @@ Diagram konteks menunjukkan sistem Personal Finance Management terhadap aktor da
 
 ```mermaid
 flowchart TB
-    User[Pengguna<br/>individu pengelola keuangan]
+    User[Pengguna<br/>individu / mahasiswa]
     subgraph PFM["Personal Finance Management"]
         System[Sistem Personal Finance Management<br/>Frontend Next.js + Backend Laravel API]
     end
     MySQL[(MySQL<br/>finance_db)]
-    User -->|"membuka aplikasi web (HTTPS/HTTP)"| System
+    User -->|"membuka aplikasi web (HTTP)"| System
     System -->|"menyimpan & membaca data<br/>via Eloquent ORM"| MySQL
 ```
 

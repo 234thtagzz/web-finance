@@ -2,20 +2,26 @@
 
 | Aspek | Isi |
 |---|---|
-| Tujuan (rencana produk) | Ringkasan saldo, total pemasukan/pengeluaran, daftar transaksi terbaru, dan grafik tren bulanan |
-| Status | **Kerangka terproteksi tersedia; ringkasan keuangan belum diimplementasikan** |
-| Frontend | `/dashboard` (Server Component terproteksi) menampilkan profil pengguna dan daftar fitur yang direncanakan |
-| Backend | Belum ada route ringkasan/dashboard di `routes/api.php` |
-| Tabel | Belum ada tabel transaksi/kategori sumber data |
+| Tujuan | Menyediakan halaman ringkasan setelah login: profil, pintasan fitur, dan (bila ada) ringkasan periode anggaran aktif |
+| Status | **Terimplementasi (dasar)** — panel anggaran aktif nyata; ringkasan saldo lintas periode dan grafik tren bulanan belum ada |
+| Frontend | `/dashboard` (Server Component terproteksi) → `DashboardOverview` + `ActiveBudgetPanel` |
+| Backend | Tidak ada endpoint agregasi khusus dashboard; panel memakai `GET /api/budget-periods?status=active` dan `GET /api/budget-periods/{id}/summary` yang sudah ada |
+| Tabel | `budget_periods`, `budgets`, `transactions`, `categories` (melalui endpoint anggaran) |
 | Dependensi siap | `recharts` terpasang (`package.json`) tetapi belum dipakai di kode mana pun |
 
 ## Yang Sudah Berjalan
 
 - Route `/dashboard` dilindungi dua lapis: `proxy.ts` (redirect cepat bila cookie `finance_session` tidak ada) dan validasi server di `app/dashboard/page.tsx` lewat `GET /api/user`. Token tidak valid/kedaluwarsa mengalihkan pengguna ke `/login`; backend tidak dapat dihubungi menampilkan state "Dashboard belum dapat dimuat" tanpa merusak sesi.
 - Data profil yang ditampilkan (nama, email, ID, tanggal terdaftar) berasal dari API Laravel, bukan data palsu.
-- Tombol "Keluar" memanggil `/api/auth/logout`, membersihkan cookie, lalu mengalihkan ke `/login`.
-- Tidak ada angka atau grafik keuangan yang ditampilkan karena fitur keuangan belum dibangun.
+- `AppShell`/`AppNav` menyediakan navigasi bersama ke `/dashboard`, `/categories`, `/transactions`, `/budget-periods`, dan `/profile` beserta tombol keluar yang memanggil `/api/auth/logout`.
+- **Panel anggaran aktif** (`ActiveBudgetPanel`, hook `use-active-budget-summary`):
+  - Memuat periode berstatus `active` (maksimal satu per pengguna) lalu ringkasan `/summary`.
+  - Menampilkan state loading, error (dengan coba lagi), kosong ("belum ada periode aktif" + tautan ke `/budget-periods`), dan aktif berisi sisa dana, batas belanja harian beserta statusnya, pengeluaran aktual, dana belum dialokasikan, dan peringatan kategori.
+  - Semua angka/status berasal dari server; tidak ada agregasi palsu.
 
-## Kebutuhan Sebelum Ringkasan Keuangan Dapat Dibangun
+## Yang Belum Ada
 
-Endpoint agregasi terproteksi (`auth:sanctum`) yang menghitung dari tabel `transactions` milik pengguna login, komponen visual Recharts di frontend, dan test isolasi data antar-pengguna. Lihat [../project/roadmap.md](../project/roadmap.md) dan [../project/status.md](../project/status.md).
+- Ringkasan saldo total lintas periode dan grafik tren bulanan (Recharts belum digunakan).
+- Ekspor laporan dan notifikasi/peringatan di luar halaman (mis. email/push).
+
+Kebutuhan lanjutan dan status: [../project/roadmap.md](../project/roadmap.md), [../project/status.md](../project/status.md).

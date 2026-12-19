@@ -1,18 +1,25 @@
 openapi: 3.1.0
 info:
   title: Personal Finance Management API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     REST API Personal Finance Management (backend Laravel dalam monorepo web-finance).
 
-    Spesifikasi ini hanya mendokumentasikan endpoint yang benar-benar terdaftar
+    Spesifikasi ini hanya mendokumentasikan endpoint yang **benar-benar terdaftar**
     di `finance-backend/routes/api.php`. Fase 1 menyediakan autentikasi
-    (register, login, logout, profil pengguna). Endpoint transaksi, kategori,
-    dashboard, dan budgeting BELUM diimplementasikan dan tidak tercantum di sini.
+    (register, login, logout, profil pengguna). Fase 2 menambahkan CRUD kategori
+    (`/api/categories`) dan transaksi (`/api/transactions`) dengan isolasi data
+    per pengguna. Fase 3 menambahkan periode anggaran (`/api/budget-periods`),
+    alokasi per kategori (`/budgets`), rekomendasi deterministik
+    (`/recommendations`), persetujuan/aktivasi/penyelesaian, ringkasan
+    pemantauan (`/summary`), dan riwayat revisi (`/revisions`). Grafik tren
+    dashboard dan ekspor laporan belum diimplementasikan dan tidak tercantum.
 
-    Aplikasi web memakai route handler Next.js (`/api/auth/*`) sebagai lapisan BFF:
-    browser tidak pernah menerima token Sanctum; token disimpan di cookie HttpOnly
-    oleh server Next.js dan dikirim server-ke-server sebagai Bearer Token ke API ini.
+    Aplikasi web memakai route handler Next.js (`/api/auth/*`,
+    `/api/categories/*`, `/api/transactions/*`, `/api/budget-periods/*`) sebagai
+    lapisan BFF: browser tidak pernah menerima token Sanctum; token disimpan di
+    cookie `HttpOnly` oleh server Next.js dan dikirim server-ke-server sebagai
+    Bearer Token ke API ini.
 servers:
   - url: http://localhost:8000
     description: Development lokal (php artisan serve)
@@ -21,6 +28,14 @@ tags:
     description: Registrasi, login, dan logout penerbit token Sanctum.
   - name: User
     description: Profil pengguna terautentikasi.
+  - name: Categories
+    description: Kategori pemasukan/pengeluaran milik pengguna terautentikasi.
+  - name: Transactions
+    description: Transaksi keuangan milik pengguna terautentikasi.
+  - name: BudgetPeriods
+    description: Periode perencanaan anggaran fleksibel (draft, active, completed) milik pengguna.
+  - name: Budgets
+    description: Alokasi anggaran per kategori, rekomendasi, ringkasan pemantauan, dan riwayat revisi.
 paths:
   /api/register:
     post:
@@ -75,13 +90,9 @@ paths:
         - Auth
       summary: Login dan terbitkan token
       description: |
-        Memvalidasi email dan kata sandi lalu menerbitkan Personal Access Token
-        baru dengan kedaluwarsa sesuai `config/sanctum.php` (`expiration`, dalam menit,
-        dapat diatur lewat env `SANCTUM_EXPIRATION`). Email dinormalisasi (trim + lowercase).
-
-        Rate limit: 10 permintaan per menit per kombinasi email+IP dan 30 permintaan
-        per menit per IP (`throttle:login`). Kegagalan kredensial selalu memakai pesan
-        generik yang sama dan tidak membedakan email tidak terdaftar vs kata sandi salah.
+        Menerima email dan kata sandi. Kredensial salah selalu menghasilkan
+        `401` dengan pesan generik (tidak membedaikan email tidak terdaftar vs
+        kata sandi salah). Rate limit: 10/menit per email+IP dan 30/menit per IP.
       operationId: login
       security: []
       requestBody:
@@ -95,7 +106,7 @@ paths:
               password: rahasia123
       responses:
         '200':
-          description: Login berhasil dan token diterbitkan.
+          description: Login berhasil, token diterbitkan.
           content:
             application/json:
               schema:
@@ -110,12 +121,12 @@ paths:
                     email_verified_at: null
                     created_at: '2026-12-18T10:00:00.000000Z'
                     updated_at: '2026-12-18T10:00:00.000000Z'
-                  token: 2|plain-text-token
+                  token: 1|plain-text-token
                   token_type: Bearer
                   expires_in: 86400
                   expires_at: '2026-12-19T10:00:00.000000Z'
         '401':
-          $ref: '#/components/responses/InvalidCredentials'
+          $ref: '#/components/responses/Unauthorized'
         '422':
           $ref: '#/components/responses/ValidationError'
         '429':
@@ -149,14 +160,14 @@ paths:
       summary: Profil pengguna terautentikasi
       description: |
         Mengembalikan profil pengguna pemilik Bearer Token Sanctum. Dirender oleh
-        `App\Http\Resources\UserResource` sehingga `password` dan `remember_token`
-        tidak pernah disertakan.
+        `App\Http\Resources\UserResource` sehingga hanya menyertakan kolom aman
+        (`id`, `name`, `email`, `email_verified_at`, `created_at`, `updated_at`).
       operationId: getAuthenticatedUser
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: Profil pengguna terautentikasi.
+          description: Data profil pengguna.
           content:
             application/json:
               schema:
@@ -171,16 +182,1138 @@ paths:
                   updated_at: '2026-12-18T10:00:00.000000Z'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /api/categories:
+    get:
+      tags:
+        - Categories
+      summary: Daftar kategori milik pengguna
+      description: |
+        Mengembalikan kategori milik pengguna yang sedang login, diurutkan berdasarkan
+        `type`, lalu `name`, lalu `id`. Mendukung filter `type` dan paginasi.
+        Middleware: `auth:sanctum` + `throttle:finance` (120 permintaan/menit per
+        pengguna; fallback per IP bila belum terautentikasi).
+      operationId: listCategories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [income, expense]
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Daftar kategori berpaginasi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryListResponse'
+              example:
+                message: Daftar kategori berhasil diambil.
+                data:
+                  - id: 1
+                    name: Gaji
+                    type: income
+                    created_at: '2026-12-18T10:00:00.000000Z'
+                    updated_at: '2026-12-18T10:00:00.000000Z'
+                links:
+                  first: 'http://localhost:8000/api/categories?page=1'
+                  last: 'http://localhost:8000/api/categories?page=1'
+                  prev: null
+                  next: null
+                meta:
+                  current_page: 1
+                  from: 1
+                  last_page: 1
+                  path: 'http://localhost:8000/api/categories'
+                  per_page: 50
+                  to: 1
+                  total: 1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+        - Categories
+      summary: Buat kategori baru
+      description: |
+        Membuat kategori milik pengguna terautentikasi. `user_id` selalu diambil dari
+        sesi/token, bukan dari body. Nama di-trim dan harus unik tanpa membedakan
+        huruf besar/kecil per `(user_id, type)`; keunikan ditegakkan di validasi
+        aplikasi dan unique index database `(user_id, type, name)`. Mengembalikan
+        header `Location` ke resource yang dibuat.
+      operationId: createCategory
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryPayload'
+            example:
+              name: Makan Harian
+              type: expense
+      responses:
+        '201':
+          description: Kategori berhasil dibuat.
+          headers:
+            Location:
+              description: URL resource kategori yang baru dibuat.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+              example:
+                message: Kategori berhasil dibuat.
+                data:
+                  id: 2
+                  name: Makan Harian
+                  type: expense
+                  created_at: '2026-12-18T10:05:00.000000Z'
+                  updated_at: '2026-12-18T10:05:00.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/categories/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID kategori milik pengguna terautentikasi.
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Categories
+      summary: Ambil satu kategori milik pengguna
+      description: |
+        Kategori milik pengguna lain atau ID yang tidak ada menghasilkan `404 NOT_FOUND`
+        generik. ID non-numerik juga menghasilkan `404 NOT_FOUND` lewat batasan route.
+      operationId: getCategory
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data kategori.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryDataResponse'
+              example:
+                data:
+                  id: 2
+                  name: Makan Harian
+                  type: expense
+                  created_at: '2026-12-18T10:05:00.000000Z'
+                  updated_at: '2026-12-18T10:05:00.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags:
+        - Categories
+      summary: Perbarui kategori milik pengguna
+      description: |
+        Memperbarui `name` dan/atau `type` (keduanya wajib dikirim). Pengecekan
+        kepemilikan dilakukan sebelum validasi sehingga kategori milik pengguna lain
+        atau ID yang tidak ada selalu `404 NOT_FOUND`. Nama duplikat pada tipe yang
+        sama (selain kategori ini) → `422` pada `errors.name`. Mengubah `type`
+        kategori yang masih memiliki transaksi ditolak `422` pada `errors.type`.
+      operationId: updateCategory
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryPayload'
+            example:
+              name: Kuliner
+              type: expense
+      responses:
+        '200':
+          description: Kategori berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+              example:
+                message: Kategori berhasil diperbarui.
+                data:
+                  id: 2
+                  name: Kuliner
+                  type: expense
+                  created_at: '2026-12-18T10:05:00.000000Z'
+                  updated_at: '2026-12-18T10:10:00.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+        - Categories
+      summary: Hapus kategori milik pengguna
+      description: |
+        Menghapus kategori yang tidak memiliki transaksi. Bila masih ada transaksi,
+        permintaan ditolak `422 CATEGORY_IN_USE`.
+      operationId: deleteCategory
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Kategori berhasil dihapus tanpa body.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/CategoryInUse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/transactions:
+    get:
+      tags:
+        - Transactions
+      summary: Daftar transaksi milik pengguna
+      description: |
+        Mengembalikan transaksi milik pengguna terautentikasi beserta relasi `category`
+        yang di-eager-load. Tipe transaksi tidak disimpan di tabel transaksi, melainkan
+        diturunkan dari `category.type`; filter `type` menyaring lewat relasi kategori.
+        Urutan default `date desc`, dengan tie-breaker `id desc`. Semua filter dapat
+        dikombinasikan. `start_date` dan `end_date` inklusif; jika `end_date` lebih awal
+        dari `start_date` → `422` pada `errors.end_date`.
+      operationId: listTransactions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Pencarian case-insensitive (LIKE) pada kolom `description`.
+          schema:
+            type: string
+            maxLength: 100
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: type
+          in: query
+          required: false
+          description: Menyaring transaksi berdasarkan tipe kategorinya.
+          schema:
+            type: string
+            enum: [income, expense]
+        - name: start_date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: month
+          in: query
+          required: false
+          description: Filter bulan dengan format `YYYY-MM`.
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+            example: '2026-12'
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1900
+            maximum: 2100
+        - name: sort_by
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [date, amount, created_at]
+            default: date
+        - name: sort_direction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 15
+      responses:
+        '200':
+          description: Daftar transaksi berpaginasi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionListResponse'
+              example:
+                message: Daftar transaksi berhasil diambil.
+                data:
+                  - id: 10
+                    category_id: 2
+                    amount: '125000.50'
+                    description: Makan malam keluarga
+                    date: '2026-12-18'
+                    category:
+                      id: 2
+                      name: Makan Harian
+                      type: expense
+                      created_at: '2026-12-18T10:05:00.000000Z'
+                      updated_at: '2026-12-18T10:05:00.000000Z'
+                    created_at: '2026-12-18T11:00:00.000000Z'
+                    updated_at: '2026-12-18T11:00:00.000000Z'
+                links:
+                  first: 'http://localhost:8000/api/transactions?page=1'
+                  last: 'http://localhost:8000/api/transactions?page=1'
+                  prev: null
+                  next: null
+                meta:
+                  current_page: 1
+                  from: 1
+                  last_page: 1
+                  path: 'http://localhost:8000/api/transactions'
+                  per_page: 15
+                  to: 1
+                  total: 1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+        - Transactions
+      summary: Catat transaksi baru
+      description: |
+        Membuat transaksi milik pengguna terautentikasi. `user_id` selalu diambil dari
+        sesi/token. `category_id` wajib menunjuk kategori milik pengguna yang sama;
+        kategori milik pengguna lain atau yang tidak ada ditolak `422` pada
+        `errors.category_id`. `amount` diterima sebagai string angka positif (nilai
+        integer/float JSON dinormalisasi menjadi string) dengan maksimal 13 digit bulat
+        dan 2 angka desimal, lalu disimpan sebagai `DECIMAL(15,2)` tanpa pembulatan
+        floating point. `description` opsional; spasi di awal/akhir dipangkas dan string
+        kosong disimpan sebagai `null`. Tipe transaksi tidak dikirim karena diturunkan
+        dari kategori. Mengembalikan header `Location`.
+      operationId: createTransaction
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionPayload'
+            example:
+              category_id: 2
+              amount: '125000.50'
+              description: Makan malam keluarga
+              date: '2026-12-18'
+      responses:
+        '201':
+          description: Transaksi berhasil dibuat.
+          headers:
+            Location:
+              description: URL resource transaksi yang baru dibuat.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+              example:
+                message: Transaksi berhasil dibuat.
+                data:
+                  id: 10
+                  category_id: 2
+                  amount: '125000.50'
+                  description: Makan malam keluarga
+                  date: '2026-12-18'
+                  category:
+                    id: 2
+                    name: Makan Harian
+                    type: expense
+                    created_at: '2026-12-18T10:05:00.000000Z'
+                    updated_at: '2026-12-18T10:05:00.000000Z'
+                  created_at: '2026-12-18T11:00:00.000000Z'
+                  updated_at: '2026-12-18T11:00:00.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/transactions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID transaksi milik pengguna terautentikasi.
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Transactions
+      summary: Ambil satu transaksi milik pengguna
+      description: |
+        Menyertakan relasi `category`. Transaksi milik pengguna lain atau ID yang tidak
+        ada menghasilkan `404 NOT_FOUND` generik.
+      operationId: getTransaction
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data transaksi beserta kategorinya.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionDataResponse'
+              example:
+                data:
+                  id: 10
+                  category_id: 2
+                  amount: '125000.50'
+                  description: Makan malam keluarga
+                  date: '2026-12-18'
+                  category:
+                    id: 2
+                    name: Makan Harian
+                    type: expense
+                    created_at: '2026-12-18T10:05:00.000000Z'
+                    updated_at: '2026-12-18T10:05:00.000000Z'
+                  created_at: '2026-12-18T11:00:00.000000Z'
+                  updated_at: '2026-12-18T11:00:00.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags:
+        - Transactions
+      summary: Perbarui transaksi milik pengguna
+      description: |
+        Mengganti data transaksi (semua field payload wajib dikirim). Kepemilikan
+        transaksi dicek sebelum validasi: transaksi milik pengguna lain atau ID yang
+        tidak ada selalu `404 NOT_FOUND`, termasuk bila payload tidak valid.
+        `category_id` harus milik pengguna yang sama (`422` pada `errors.category_id`).
+        `user_id` dan tipe di body diabaikan.
+      operationId: updateTransaction
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionPayload'
+            example:
+              category_id: 2
+              amount: '130000.75'
+              description: Makan malam diperbarui
+              date: '2026-12-19'
+      responses:
+        '200':
+          description: Transaksi berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+              example:
+                message: Transaksi berhasil diperbarui.
+                data:
+                  id: 10
+                  category_id: 2
+                  amount: '130000.75'
+                  description: Makan malam diperbarui
+                  date: '2026-12-19'
+                  category:
+                    id: 2
+                    name: Makan Harian
+                    type: expense
+                    created_at: '2026-12-18T10:05:00.000000Z'
+                    updated_at: '2026-12-18T10:05:00.000000Z'
+                  created_at: '2026-12-18T11:00:00.000000Z'
+                  updated_at: '2026-12-18T11:05:00.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+        - Transactions
+      summary: Hapus transaksi milik pengguna
+      description: Menghapus transaksi milik pengguna. Transaksi milik pengguna lain → `404 NOT_FOUND`.
+      operationId: deleteTransaction
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Transaksi berhasil dihapus tanpa body.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods:
+    get:
+      tags:
+        - BudgetPeriods
+      summary: Daftar periode anggaran milik pengguna
+      description: |
+        Mengembalikan periode anggaran milik pengguna yang login. Urutan default
+        `start_date desc`, lalu `id desc`. Mendukung filter `status` dan paginasi.
+      operationId: listBudgetPeriods
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [draft, active, completed]
+        - name: sort_by
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [start_date, end_date, created_at]
+            default: start_date
+        - name: sort_direction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 15
+      responses:
+        '200':
+          description: Daftar periode anggaran terpaginasikan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetPeriodListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+        - BudgetPeriods
+      summary: Buat periode anggaran berstatus draf
+      description: |
+        Membuat periode baru selalu dengan status `draft`; `status`, `approved_at`,
+        dan `user_id` dari body diabaikan. Rentang tanggal inklusif tidak boleh
+        tumpang tindih dengan periode lain milik pengguna (`422 PERIOD_OVERLAP`).
+        `initial_amount` adalah string angka non-negatif `DECIMAL(15,2)`.
+      operationId: createBudgetPeriod
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetPeriodPayload'
+            example:
+              name: Uang saku Desember
+              start_date: '2026-12-01'
+              end_date: '2026-12-31'
+              initial_amount: '1500000.00'
+      responses:
+        '201':
+          description: Periode anggaran draf berhasil dibuat.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetPeriodResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID periode anggaran milik pengguna.
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - BudgetPeriods
+      summary: Ambil satu periode anggaran
+      description: |
+        Periode milik pengguna lain atau ID yang tidak ada menghasilkan
+        `404 NOT_FOUND` generik. Respons berupa resource `{data}`.
+      operationId: getBudgetPeriod
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data periode anggaran beserta jumlah alokasi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetPeriodDataResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags:
+        - BudgetPeriods
+      summary: Perbarui periode anggaran draf
+      description: |
+        Hanya periode berstatus `draft` yang dapat diubah (`422 PERIOD_NOT_EDITABLE`).
+        Seluruh field payload wajib diisi ulang; rentang baru tetap tidak boleh
+        tumpang tindih dengan periode lain milik pengguna.
+      operationId: updateBudgetPeriod
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetPeriodPayload'
+      responses:
+        '200':
+          description: Periode draf berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetPeriodResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+        - BudgetPeriods
+      summary: Hapus periode anggaran draf
+      description: |
+        Hanya draf yang dapat dihapus (`422 PERIOD_NOT_DELETABLE`). Draf ditolak
+        `422 PERIOD_HAS_TRANSACTIONS` bila ada transaksi pengguna pada rentang
+        tanggal periode. Berhasil → `204` tanpa body.
+      operationId: deleteBudgetPeriod
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Periode anggaran berhasil dihapus tanpa body.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/approve:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      tags:
+        - BudgetPeriods
+      summary: Setujui rencana anggaran draf
+      description: |
+        Menandai `approved_at` pada periode draf yang memiliki minimal satu alokasi
+        dan total alokasi tidak melebihi dana awal. Kode domain: `PERIOD_NOT_DRAFT`,
+        `PERIOD_ALREADY_APPROVED`, `PERIOD_HAS_NO_BUDGETS`,
+        `ALLOCATION_LIMIT_EXCEEDED`. Tidak memerlukan body.
+      operationId: approveBudgetPeriod
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Rencana anggaran berhasil disetujui (status tetap draft sampai aktivasi).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetPeriodResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/activate:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      tags:
+        - BudgetPeriods
+      summary: Aktifkan periode anggaran yang sudah disetujui
+      description: |
+        Mengubah draf yang sudah disetujui menjadi `active` dan mengisi
+        `activated_at`. Hanya boleh ada satu periode aktif per pengguna.
+        Kode domain: `PERIOD_ALREADY_ACTIVE`, `PERIOD_NOT_DRAFT`,
+        `PERIOD_NOT_APPROVED`, `ACTIVE_PERIOD_EXISTS`. Tidak memerlukan body.
+      operationId: activateBudgetPeriod
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Periode anggaran berhasil diaktifkan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetPeriodResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/complete:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      tags:
+        - BudgetPeriods
+      summary: Selesaikan periode anggaran aktif
+      description: |
+        Mengubah periode `active` menjadi `completed` dan mengisi `completed_at`.
+        Periode selesai bersifat read-only untuk perubahan anggaran.
+        Kode domain: `PERIOD_NOT_ACTIVE`. Tidak memerlukan body.
+      operationId: completeBudgetPeriod
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Periode anggaran berhasil diselesaikan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetPeriodResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/budgets:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID periode anggaran milik pengguna.
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Budgets
+      summary: Daftar alokasi anggaran pada periode
+      description: |
+        Mengembalikan alokasi milik periode beserta `category`, urut `id asc`.
+        `per_page` default 50, maksimum 100.
+      operationId: listBudgets
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Daftar alokasi anggaran terpaginasikan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+        - Budgets
+      summary: Tambahkan alokasi anggaran per kategori
+      description: |
+        Hanya untuk kategori pengeluaran milik pengguna dan periode yang belum
+        selesai. Kategori tidak boleh duplikat dalam satu periode. Total alokasi
+        tidak boleh melebihi dana awal periode. Perubahan pada draf menghapus
+        `approved_at`; perubahan pada periode aktif dicatat ke `budget_revisions`.
+        Kode domain: `CATEGORY_NOT_FOUND`, `CATEGORY_NOT_EXPENSE`,
+        `DUPLICATE_BUDGET_CATEGORY`, `ALLOCATION_LIMIT_EXCEEDED`, `PERIOD_COMPLETED`.
+      operationId: createBudget
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetPayload'
+            example:
+              category_id: 2
+              planned_amount: '500000.00'
+              alert_threshold: '80'
+      responses:
+        '201':
+          description: Alokasi anggaran berhasil ditambahkan.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/budgets/{budgetId}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: budgetId
+        in: path
+        required: true
+        description: ID alokasi pada periode tersebut.
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      tags:
+        - Budgets
+      summary: Perbarui alokasi anggaran
+      description: |
+        Minimal salah satu dari `planned_amount` atau `alert_threshold` harus
+        dikirim; field yang tidak dikirim mempertahankan nilai lama. Periode
+        selesai read-only (`PERIOD_COMPLETED`). Total alokasi tetap dibatasi dana
+        awal (`ALLOCATION_LIMIT_EXCEEDED`). Draf yang diubah membatalkan
+        persetujuan; periode aktif mencatat revisi.
+      operationId: updateBudget
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetUpdatePayload'
+            example:
+              planned_amount: '450000.00'
+              alert_threshold: '85'
+      responses:
+        '200':
+          description: Alokasi anggaran berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+        - Budgets
+      summary: Hapus alokasi anggaran
+      description: |
+        Menghapus alokasi dari periode yang belum selesai. Pada periode aktif,
+        penghapusan dicatat sebagai revisi `deleted`. Periode selesai →
+        `422 PERIOD_COMPLETED`. Berhasil → `204` tanpa body.
+      operationId: deleteBudget
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Alokasi anggaran berhasil dihapus tanpa body.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/recommendations:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      tags:
+        - Budgets
+      summary: Hitung rekomendasi alokasi deterministik
+      description: |
+        Khusus periode `draft` (`PERIOD_NOT_DRAFT`). Menghitung alokasi
+        proporsional dari dana awal untuk kategori pengeluaran terpilih tanpa
+        AI/LLM dan **tidak menyimpan** alokasi apa pun. Bila tersedia transaksi
+        pada hingga 3 periode selesai sebelumnya yang berakhir sebelum periode
+        mulai, bobot memakai rata-rata pengeluaran historis; selain itu fallback
+        estimasi setara. Kategori prioritas mendapat bobot dua kali lipat.
+        `priority_category_ids` harus bagian dari `category_ids`.
+      operationId: recommendBudgetAllocation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetRecommendationRequest'
+            example:
+              category_ids: [2, 3]
+              priority_category_ids: [2]
+      responses:
+        '200':
+          description: Rekomendasi anggaran berhasil dihitung.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetRecommendationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BudgetRuleError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/summary:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Budgets
+      summary: Ringkasan & pemantauan anggaran server-side
+      description: |
+        Menghitung pemasukan/pengeluaran aktual dari transaksi pengguna yang
+        tanggalnya berada dalam rentang periode (inklusif); transaksi di luar
+        rentang diabaikan. `available_funds = initial_amount + actual_income`,
+        `remaining_funds = available_funds - total_actual_expenses`,
+        `unallocated_funds = available_funds - total_planned_expenses`.
+        `daily_spending_limit` dibagi rata ke sisa hari (pembulatan ke bawah per
+        sen) dan bernilai nol bila sisa dana tidak positif atau hari tersisa 0.
+        Status harian: `available`, `deficit`, `no_funds`, `period_ended`.
+        Status kategori: `safe`, `near_limit`, `exceeded`, `unallocated`.
+      operationId: getBudgetSummary
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Ringkasan anggaran periode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetSummaryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/budget-periods/{id}/revisions:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Budgets
+      summary: Riwayat revisi alokasi pada periode
+      description: |
+        Menampilkan revisi pembuatan/perubahan/penghapusan alokasi pada periode
+        aktif, urut terbaru, terpaginasikan 20 baris per halaman.
+      operationId: listBudgetRevisions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Riwayat revisi anggaran terpaginasikan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetRevisionListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       description: |
-        Personal Access Token Laravel Sanctum yang diterbitkan oleh
-        `POST /api/register` atau `POST /api/login`. Sertakan sebagai header
-        `Authorization: Bearer <token>`. Token disimpan ter-hash pada tabel
-        `personal_access_tokens` dan kedaluwarsa sesuai `expires_at`.
+        Personal Access Token Laravel Sanctum. Sertakan sebagai header
+        `Authorization: Bearer <token>` pada setiap request terproteksi.
+        Token tidak pernah dikirim ke browser; disimpan di cookie `HttpOnly`
+        oleh lapisan BFF Next.js dan diteruskan server-ke-server.
   schemas:
     User:
       type: object
@@ -196,21 +1329,17 @@ components:
         id:
           type: integer
           format: int64
-          description: Primary key tabel `users`.
           example: 1
         name:
           type: string
-          description: Nama lengkap pengguna (kolom `users.name`).
           example: Budi Santoso
         email:
           type: string
           format: email
-          description: Alamat email unik pengguna (kolom `users.email`, UNIQUE).
           example: budi@example.com
         email_verified_at:
           type: ["string", "null"]
           format: date-time
-          description: Waktu verifikasi email; null bila belum terverifikasi.
         created_at:
           type: ["string", "null"]
           format: date-time
@@ -230,23 +1359,20 @@ components:
           type: string
           minLength: 2
           maxLength: 255
-          description: Nama lengkap; spasi di awal/akhir dipangkas.
           example: Budi Santoso
         email:
           type: string
           format: email
-          maxLength: 255
-          description: Email unik; dinormalisasi menjadi huruf kecil.
           example: budi@example.com
         password:
           type: string
-          minLength: 8
-          description: Minimal 8 karakter, mengandung huruf dan angka, serta cocok dengan `password_confirmation`.
           format: password
+          minLength: 8
+          example: rahasia123
         password_confirmation:
           type: string
-          description: Harus sama persis dengan `password`.
           format: password
+          example: rahasia123
     LoginRequest:
       type: object
       additionalProperties: false
@@ -257,14 +1383,13 @@ components:
         email:
           type: string
           format: email
-          maxLength: 255
           example: budi@example.com
         password:
           type: string
           format: password
+          example: rahasia123
     AuthToken:
       type: object
-      additionalProperties: false
       required:
         - token
         - token_type
@@ -273,21 +1398,16 @@ components:
       properties:
         token:
           type: string
-          description: Personal Access Token Sanctum; hanya dikembalikan sekali pada respons penerbitan.
           example: 1|plain-text-token
         token_type:
           type: string
-          const: Bearer
           example: Bearer
         expires_in:
-          type: ["integer", "null"]
-          description: Sisa masa berlaku token dalam detik (null bila `SANCTUM_EXPIRATION<=0`).
+          type: integer
           example: 86400
         expires_at:
           type: ["string", "null"]
           format: date-time
-          description: Waktu kedaluwarsa token (null bila `SANCTUM_EXPIRATION<=0`).
-          example: '2026-12-19T10:00:00.000000Z'
     AuthResponse:
       type: object
       additionalProperties: false
@@ -297,17 +1417,43 @@ components:
       properties:
         message:
           type: string
-          example: Login berhasil.
+          example: Registrasi berhasil.
         data:
-          allOf:
-            - type: object
-              additionalProperties: false
-              required:
-                - user
+          type: object
+          additionalProperties: false
+          required:
+            - user
+            - token
+            - token_type
+            - expires_in
+            - expires_at
+          properties:
+            user:
+              $ref: '#/components/schemas/User'
+            token:
+              $ref: '#/components/schemas/AuthToken'
               properties:
-                user:
-                  $ref: '#/components/schemas/User'
-            - $ref: '#/components/schemas/AuthToken'
+                token:
+                  type: string
+                  example: 1|plain-text-token
+                token_type:
+                  type: string
+                  example: Bearer
+                expires_in:
+                  type: integer
+                  example: 86400
+                expires_at:
+                  type: ["string", "null"]
+                  format: date-time
+            token_type:
+              type: string
+              example: Bearer
+            expires_in:
+              type: integer
+              example: 86400
+            expires_at:
+              type: ["string", "null"]
+              format: date-time
     UserResponse:
       type: object
       additionalProperties: false
@@ -330,29 +1476,881 @@ components:
       additionalProperties: true
       required:
         - message
+        - code
       properties:
         message:
           type: string
-          description: Pesan error berbahasa Indonesia.
-          example: Email atau kata sandi salah.
+          example: Sesi tidak valid atau telah berakhir.
         code:
           type: string
-          description: Kode error mesin untuk autentikasi/validasi/rate limit.
+          description: Kode error mesin.
           examples:
             - UNAUTHENTICATED
             - INVALID_CREDENTIALS
             - VALIDATION_ERROR
             - TOO_MANY_REQUESTS
+            - NOT_FOUND
+            - CATEGORY_IN_USE
+            - PERIOD_OVERLAP
+            - PERIOD_NOT_EDITABLE
+            - PERIOD_HAS_TRANSACTIONS
+            - ALLOCATION_LIMIT_EXCEEDED
         errors:
           type: object
-          description: Peta field ke daftar pesan validasi (hanya pada `422`).
-          additionalProperties:
-            type: array
-            items:
-              type: string
-          example:
-            email:
-              - Email sudah terdaftar.
+          description: Peta field ke daftar pesan validasi (pada `422`).
+    Category:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - type
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 2
+        name:
+          type: string
+          maxLength: 50
+          example: Makan Harian
+        type:
+          type: string
+          enum: [income, expense]
+          example: expense
+        created_at:
+          type: ["string", "null"]
+          format: date-time
+        updated_at:
+          type: ["string", "null"]
+          format: date-time
+    CategoryPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - type
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 50
+          description: Nama kategori; di-trim dan unik tanpa membedakan huruf besar/kecil per pengguna + tipe.
+          example: Makan Harian
+        type:
+          type: string
+          enum: [income, expense]
+          example: expense
+    CategoryDataResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Category'
+    CategoryResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+      properties:
+        message:
+          type: string
+          example: Kategori berhasil dibuat.
+        data:
+          $ref: '#/components/schemas/Category'
+    CategoryListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+        - links
+        - meta
+      properties:
+        message:
+          type: string
+          example: Daftar kategori berhasil diambil.
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+    Transaction:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - category_id
+        - amount
+        - description
+        - date
+        - category
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        category_id:
+          type: integer
+          format: int64
+          example: 2
+        amount:
+          type: string
+          pattern: '^\d{1,13}\.\d{2}$'
+          description: Nominal desimal positif sebagai string dengan dua angka desimal (dari kolom `DECIMAL(15,2)`).
+          example: '125000.50'
+        description:
+          type: ["string", "null"]
+          maxLength: 255
+          description: Deskripsi opsional; string kosong disimpan sebagai null.
+          example: Makan malam keluarga
+        date:
+          type: string
+          format: date
+          example: '2026-12-18'
+        category:
+          $ref: '#/components/schemas/Category'
+        created_at:
+          type: ["string", "null"]
+          format: date-time
+        updated_at:
+          type: ["string", "null"]
+          format: date-time
+    TransactionPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - category_id
+        - amount
+        - date
+      properties:
+        category_id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: ID kategori milik pengguna terautentikasi yang sama.
+          example: 2
+        amount:
+          type: string
+          pattern: '^\d{1,13}(\.\d{1,2})?$'
+          description: |
+            Angka positif maksimal 13 digit bulat dan 2 angka desimal; harus > 0.
+            Nilai integer/float JSON juga dinormalisasi menjadi string sebelum validasi.
+          example: '125000.50'
+        description:
+          type: ["string", "null"]
+          maxLength: 255
+          description: Opsional. Di-trim; string kosong/spasi saja disimpan sebagai null.
+          example: Makan malam keluarga
+        date:
+          type: string
+          format: date
+          description: Tanggal valid berformat YYYY-MM-DD.
+          example: '2026-12-18'
+    TransactionDataResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Transaction'
+    TransactionResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+      properties:
+        message:
+          type: string
+          example: Transaksi berhasil dibuat.
+        data:
+          $ref: '#/components/schemas/Transaction'
+    TransactionListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+        - links
+        - meta
+      properties:
+        message:
+          type: string
+          example: Daftar transaksi berhasil diambil.
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+    PaginationLinks:
+      type: object
+      additionalProperties: false
+      required:
+        - first
+        - last
+        - prev
+        - next
+      properties:
+        first:
+          type: ["string", "null"]
+          format: uri
+        last:
+          type: ["string", "null"]
+          format: uri
+        prev:
+          type: ["string", "null"]
+          format: uri
+        next:
+          type: ["string", "null"]
+          format: uri
+    PaginationMeta:
+      type: object
+      additionalProperties: false
+      required:
+        - current_page
+        - from
+        - last_page
+        - per_page
+        - to
+        - total
+      properties:
+        current_page:
+          type: integer
+          minimum: 1
+          example: 1
+        from:
+          type: ["integer", "null"]
+          example: 1
+        last_page:
+          type: integer
+          minimum: 1
+          example: 1
+        path:
+          type: string
+          format: uri
+          description: URL dasar halaman (disertakan paginator Laravel).
+        per_page:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 15
+        to:
+          type: ["integer", "null"]
+          example: 1
+        total:
+          type: integer
+          minimum: 0
+          example: 1
+    BudgetPeriod:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - start_date
+        - end_date
+        - initial_amount
+        - status
+        - approved_at
+        - activated_at
+        - completed_at
+        - budgets_count
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          maxLength: 100
+          example: Uang saku Desember
+        start_date:
+          type: string
+          format: date
+          example: '2026-12-01'
+        end_date:
+          type: string
+          format: date
+          example: '2026-12-31'
+        initial_amount:
+          type: string
+          pattern: '^\d{1,13}\.\d{2}$'
+          example: '1500000.00'
+        status:
+          type: string
+          enum: [draft, active, completed]
+          example: draft
+        approved_at:
+          type: ["string", "null"]
+          format: date-time
+        activated_at:
+          type: ["string", "null"]
+          format: date-time
+        completed_at:
+          type: ["string", "null"]
+          format: date-time
+        budgets_count:
+          type: integer
+          minimum: 0
+          example: 0
+        created_at:
+          type: ["string", "null"]
+          format: date-time
+        updated_at:
+          type: ["string", "null"]
+          format: date-time
+    BudgetPeriodPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - start_date
+        - end_date
+        - initial_amount
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Nama periode; di-trim.
+          example: Uang saku Desember
+        start_date:
+          type: string
+          format: date
+          description: Tanggal mulai inklusif (YYYY-MM-DD).
+          example: '2026-12-01'
+        end_date:
+          type: string
+          format: date
+          description: Tanggal selesai inklusif, tidak lebih awal dari start_date.
+          example: '2026-12-31'
+        initial_amount:
+          type: string
+          pattern: '^\d{1,13}(\.\d{1,2})?$'
+          description: Dana awal non-negatif; string desimal maksimal 2 angka di belakang koma.
+          example: '1500000.00'
+    BudgetPeriodResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+      properties:
+        message:
+          type: string
+          example: Periode anggaran berhasil dibuat.
+        data:
+          $ref: '#/components/schemas/BudgetPeriod'
+    BudgetPeriodDataResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/BudgetPeriod'
+    BudgetPeriodListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+        - links
+        - meta
+      properties:
+        message:
+          type: string
+          example: Daftar periode anggaran berhasil diambil.
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetPeriod'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+    Budget:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - budget_period_id
+        - category_id
+        - planned_amount
+        - alert_threshold
+        - category
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        budget_period_id:
+          type: integer
+          format: int64
+          example: 1
+        category_id:
+          type: integer
+          format: int64
+          example: 2
+        planned_amount:
+          type: string
+          pattern: '^\d{1,13}\.\d{2}$'
+          example: '500000.00'
+        alert_threshold:
+          type: string
+          pattern: '^\d{1,3}\.\d{2}$'
+          description: Persentase ambang peringatan (1–100).
+          example: '80.00'
+        category:
+          $ref: '#/components/schemas/Category'
+        created_at:
+          type: ["string", "null"]
+          format: date-time
+        updated_at:
+          type: ["string", "null"]
+          format: date-time
+    BudgetPayload:
+      type: object
+      additionalProperties: false
+      required:
+        - category_id
+        - planned_amount
+      properties:
+        category_id:
+          type: integer
+          minimum: 1
+          description: Kategori pengeluaran milik pengguna.
+          example: 2
+        planned_amount:
+          type: string
+          pattern: '^\d{1,13}(\.\d{1,2})?$'
+          description: Jumlah rencana non-negatif; string desimal maksimal 2 angka desimal.
+          example: '500000.00'
+        alert_threshold:
+          type: string
+          pattern: '^\d{1,3}(\.\d{1,2})?$'
+          description: Opsional; rentang 1–100 (default 80).
+          example: '80'
+    BudgetUpdatePayload:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: Minimal salah satu field dikirim; field yang tidak dikirim mempertahankan nilai lama.
+      properties:
+        planned_amount:
+          type: string
+          pattern: '^\d{1,13}(\.\d{1,2})?$'
+          example: '450000.00'
+        alert_threshold:
+          type: string
+          pattern: '^\d{1,3}(\.\d{1,2})?$'
+          description: Rentang 1–100.
+          example: '85'
+    BudgetResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+      properties:
+        message:
+          type: string
+          example: Alokasi anggaran berhasil ditambahkan.
+        data:
+          $ref: '#/components/schemas/Budget'
+    BudgetListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+        - links
+        - meta
+      properties:
+        message:
+          type: string
+          example: Daftar alokasi anggaran berhasil diambil.
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Budget'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+    BudgetRecommendationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - category_ids
+      properties:
+        category_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          description: Kategori pengeluaran milik pengguna yang dipilih.
+          items:
+            type: integer
+            minimum: 1
+        priority_category_ids:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          description: Subset dari category_ids yang mendapat bobot prioritas dua kali lipat.
+          items:
+            type: integer
+            minimum: 1
+    BudgetRecommendationItem:
+      type: object
+      additionalProperties: false
+      required:
+        - category_id
+        - category_name
+        - recommended_amount
+        - recommendation_reason
+        - priority
+        - data_source
+        - confidence
+      properties:
+        category_id:
+          type: integer
+          example: 2
+        category_name:
+          type: string
+          example: Makan Harian
+        recommended_amount:
+          type: string
+          example: '333333.33'
+        recommendation_reason:
+          type: string
+          example: Estimasi awal tanpa riwayat yang cukup; kategori prioritas mendapat porsi dua kali lipat.
+        priority:
+          type: boolean
+          example: true
+        data_source:
+          type: string
+          enum: [historical, estimate]
+          example: estimate
+        confidence:
+          type: string
+          enum: [medium, low]
+          example: low
+    BudgetRecommendation:
+      type: object
+      additionalProperties: false
+      required:
+        - budget_period_id
+        - initial_amount
+        - total_recommended
+        - unallocated_amount
+        - data_source
+        - history_period_count
+        - categories
+      properties:
+        budget_period_id:
+          type: integer
+          example: 1
+        initial_amount:
+          type: string
+          example: '1000000.00'
+        total_recommended:
+          type: string
+          example: '1000000.00'
+        unallocated_amount:
+          type: string
+          example: '0.00'
+        data_source:
+          type: string
+          enum: [historical, estimate]
+          example: estimate
+        history_period_count:
+          type: integer
+          minimum: 0
+          maximum: 3
+          example: 0
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetRecommendationItem'
+    BudgetRecommendationResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+      properties:
+        message:
+          type: string
+          example: Rekomendasi anggaran berhasil dihitung.
+        data:
+          $ref: '#/components/schemas/BudgetRecommendation'
+    BudgetCategorySummary:
+      type: object
+      additionalProperties: false
+      required:
+        - category_id
+        - category_name
+        - has_budget
+        - planned_amount
+        - actual_amount
+        - remaining_amount
+        - utilization_percentage
+        - alert_threshold
+        - status
+      properties:
+        category_id:
+          type: integer
+          example: 2
+        category_name:
+          type: string
+          example: Makan Harian
+        has_budget:
+          type: boolean
+          example: true
+        planned_amount:
+          type: string
+          example: '500000.00'
+        actual_amount:
+          type: string
+          example: '400000.00'
+        remaining_amount:
+          type: string
+          example: '100000.00'
+        utilization_percentage:
+          type: ["string", "null"]
+          example: '80.00'
+        alert_threshold:
+          type: ["string", "null"]
+          example: '80.00'
+        status:
+          type: string
+          enum: [safe, near_limit, exceeded, unallocated]
+          example: near_limit
+    BudgetAlert:
+      type: object
+      additionalProperties: false
+      required:
+        - category_id
+        - category_name
+        - status
+        - message
+        - utilization_percentage
+      properties:
+        category_id:
+          type: integer
+          example: 2
+        category_name:
+          type: string
+          example: Makan Harian
+        status:
+          type: string
+          enum: [safe, near_limit, exceeded, unallocated]
+          example: near_limit
+        message:
+          type: string
+          example: Pengeluaran kategori Makan Harian sudah mencapai 80.00% dari anggaran.
+        utilization_percentage:
+          type: ["string", "null"]
+          example: '80.00'
+    BudgetStatusCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - safe
+        - near_limit
+        - exceeded
+        - unallocated
+      properties:
+        safe:
+          type: integer
+          minimum: 0
+          example: 0
+        near_limit:
+          type: integer
+          minimum: 0
+          example: 1
+        exceeded:
+          type: integer
+          minimum: 0
+          example: 0
+        unallocated:
+          type: integer
+          minimum: 0
+          example: 0
+    BudgetSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - period
+        - initial_amount
+        - actual_income
+        - available_funds
+        - total_planned_expenses
+        - total_actual_expenses
+        - remaining_funds
+        - unallocated_funds
+        - remaining_planned_budget
+        - budget_utilization_percentage
+        - remaining_days
+        - daily_spending_limit
+        - daily_spending_status
+        - status_counts
+        - categories
+        - alerts
+      properties:
+        period:
+          $ref: '#/components/schemas/BudgetPeriod'
+        initial_amount:
+          type: string
+          example: '1500000.00'
+        actual_income:
+          type: string
+          example: '0.00'
+        available_funds:
+          type: string
+          example: '1500000.00'
+        total_planned_expenses:
+          type: string
+          example: '500000.00'
+        total_actual_expenses:
+          type: string
+          example: '400000.00'
+        remaining_funds:
+          type: string
+          example: '1100000.00'
+        unallocated_funds:
+          type: string
+          example: '1000000.00'
+        remaining_planned_budget:
+          type: string
+          example: '100000.00'
+        budget_utilization_percentage:
+          type: ["string", "null"]
+          example: '80.00'
+        remaining_days:
+          type: integer
+          minimum: 0
+          example: 12
+        daily_spending_limit:
+          type: string
+          example: '91666.66'
+        daily_spending_status:
+          type: string
+          enum: [available, deficit, no_funds, period_ended]
+          example: available
+        status_counts:
+          $ref: '#/components/schemas/BudgetStatusCounts'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetCategorySummary'
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetAlert'
+    BudgetSummaryResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+      properties:
+        message:
+          type: string
+          example: Ringkasan periode anggaran berhasil diambil.
+        data:
+          $ref: '#/components/schemas/BudgetSummary'
+    BudgetRevision:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - budget_period_id
+        - budget_id
+        - category_id
+        - category_name
+        - action
+        - planned_amount_before
+        - planned_amount_after
+        - alert_threshold_before
+        - alert_threshold_after
+        - created_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        budget_period_id:
+          type: integer
+          example: 1
+        budget_id:
+          type: ["integer", "null"]
+          example: 10
+        category_id:
+          type: ["integer", "null"]
+          example: 2
+        category_name:
+          type: string
+          example: Makan Harian
+        action:
+          type: string
+          enum: [created, updated, deleted]
+          example: updated
+        planned_amount_before:
+          type: ["string", "null"]
+          example: '500000.00'
+        planned_amount_after:
+          type: ["string", "null"]
+          example: '450000.00'
+        alert_threshold_before:
+          type: ["string", "null"]
+          example: '80.00'
+        alert_threshold_after:
+          type: ["string", "null"]
+          example: '85.00'
+        created_at:
+          type: ["string", "null"]
+          format: date-time
+    BudgetRevisionListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - data
+        - links
+        - meta
+      properties:
+        message:
+          type: string
+          example: Riwayat perubahan anggaran berhasil diambil.
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetRevision'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
   responses:
     Unauthorized:
       description: Token tidak ada, tidak valid, atau kedaluwarsa.
@@ -364,7 +2362,7 @@ components:
             message: Sesi tidak valid atau telah berakhir.
             code: UNAUTHENTICATED
     InvalidCredentials:
-      description: Email atau kata sandi salah (pesan generik, tidak membedakan penyebabnya).
+      description: Email atau kata sandi salah.
       content:
         application/json:
           schema:
@@ -373,30 +2371,19 @@ components:
             message: Email atau kata sandi salah.
             code: INVALID_CREDENTIALS
     ValidationError:
-      description: Input tidak lolos validasi Form Request.
+      description: Validasi Form Request gagal.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
           example:
-            message: Email sudah terdaftar.
+            message: Data yang dikirim tidak valid.
             code: VALIDATION_ERROR
             errors:
               email:
                 - Email sudah terdaftar.
     TooManyRequests:
-      description: Melebihi batas laju permintaan.
-      headers:
-        Retry-After:
-          description: Detik sampai permintaan berikutnya diizinkan.
-          schema:
-            type: integer
-        X-RateLimit-Limit:
-          schema:
-            type: integer
-        X-RateLimit-Remaining:
-          schema:
-            type: integer
+      description: Melebihi rate limit.
       content:
         application/json:
           schema:
@@ -404,3 +2391,45 @@ components:
           example:
             message: Terlalu banyak percobaan. Silakan coba lagi nanti.
             code: TOO_MANY_REQUESTS
+    NotFound:
+      description: Resource tidak ada atau bukan milik pengguna; sengaja generik.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Data tidak ditemukan.
+            code: NOT_FOUND
+    CategoryInUse:
+      description: Kategori tidak dapat dihapus karena masih memiliki transaksi.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Kategori tidak dapat dihapus karena masih memiliki transaksi.
+            code: CATEGORY_IN_USE
+            errors:
+              category:
+                - Kategori masih digunakan oleh transaksi.
+    BudgetRuleError:
+      description: |
+        Validasi Form Request gagal (`code: VALIDATION_ERROR`), atau aturan domain
+        anggaran dilanggar (`PERIOD_OVERLAP`, `PERIOD_NOT_EDITABLE`,
+        `PERIOD_NOT_DELETABLE`, `PERIOD_HAS_TRANSACTIONS`, `PERIOD_NOT_DRAFT`,
+        `PERIOD_ALREADY_APPROVED`, `PERIOD_HAS_NO_BUDGETS`,
+        `PERIOD_ALREADY_ACTIVE`, `PERIOD_NOT_APPROVED`, `ACTIVE_PERIOD_EXISTS`,
+        `PERIOD_NOT_ACTIVE`, `PERIOD_COMPLETED`, `CATEGORY_NOT_FOUND`,
+        `CATEGORY_NOT_EXPENSE`, `DUPLICATE_BUDGET_CATEGORY`,
+        `ALLOCATION_LIMIT_EXCEEDED`, `CATEGORY_NOT_ELIGIBLE`). Respons aturan
+        domain memuat `{message, code, errors}` tanpa `code: VALIDATION_ERROR`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Total alokasi anggaran tidak boleh melebihi dana awal periode.
+            code: ALLOCATION_LIMIT_EXCEEDED
+            errors:
+              planned_amount:
+                - Total rencana melebihi dana awal periode.

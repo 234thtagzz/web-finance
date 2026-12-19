@@ -40,7 +40,7 @@ Variabel yang dipakai frontend (contoh tersedia di `.env.example`):
 API_BASE_URL=http://127.0.0.1:8000/api
 ```
 
-- `API_BASE_URL` dibaca **hanya di server** (route handler BFF `/api/auth/*` dan Server Component `/dashboard`) untuk memanggil Laravel. Variabel ini tidak memakai awalan `NEXT_PUBLIC_`, sehingga tidak terekspos ke browser. Gunakan `127.0.0.1` (bukan `localhost`) agar tidak bergantung pada resolusi IPv6 `localhost` saat `php artisan serve` hanya mendengarkan IPv4.
+- `API_BASE_URL` dibaca **hanya di server** (route handler BFF `/api/auth/*`, `/api/categories*`, `/api/transactions*`, `/api/budget-periods/**`, dan Server Component terproteksi) untuk memanggil Laravel. Variabel ini tidak memakai awalan `NEXT_PUBLIC_`, sehingga tidak terekspos ke browser. Gunakan `127.0.0.1` (bukan `localhost`) agar tidak bergantung pada resolusi IPv6 `localhost` saat `php artisan serve` hanya mendengarkan IPv4.
 - Bila backend berjalan di port/host lain, sesuaikan nilainya. Jangan pernah menaruh secret di variabel `NEXT_PUBLIC_*`.
 
 ## Variabel Terkait Sanctum/CORS (Opsional)

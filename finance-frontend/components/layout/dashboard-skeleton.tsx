@@ -6,7 +6,7 @@ export function DashboardSkeleton() {
       aria-busy="true"
       className="flex min-h-[100svh] flex-col bg-background"
     >
-      <span className="sr-only">Memuat dashboard...</span>
+      <span className="sr-only">Memuat halaman...</span>
       <header className="border-b-[3px] border-ink bg-surface">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="h-11 w-36 animate-pulse border-[3px] border-ink bg-background" />

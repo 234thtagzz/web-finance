@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
+import { AppShell } from "@/components/layout/app-shell";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { DashboardUnavailable } from "@/components/layout/dashboard-unavailable";
 import { getCurrentUser } from "@/lib/auth/server";
@@ -29,5 +30,9 @@ async function DashboardContent() {
     return <DashboardUnavailable />;
   }
 
-  return <DashboardShell user={session.user} />;
+  return (
+    <AppShell user={session.user}>
+      <DashboardOverview user={session.user} />
+    </AppShell>
+  );
 }

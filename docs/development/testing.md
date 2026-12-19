@@ -9,18 +9,27 @@ Konfigurasi: `finance-backend/phpunit.xml` (test suite `Unit` → `tests/Unit`, 
 php artisan test
 ```
 
-Cakupan saat ini (23 test, 141 assertion — terverifikasi 18 Desember 2026):
+Cakupan saat ini (**100 test, 929 assertion** — terverifikasi 19 Desember 2026):
 
 | Berkas | Cakupan |
 |---|---|
-| `tests/Feature/Auth/RegistrationTest.php` | Registrasi sukses `201`, envelope &amp; tanpa field sensitif, normalisasi nama/email, email duplikat, validasi field &amp; kebijakan kata sandi, rate limit `429` |
-| `tests/Feature/Auth/LoginTest.php` | Login sukses, email tidak terdaftar vs kata sandi salah (pesan &amp; status identik), validasi, rate limit `429` |
+| `tests/Feature/Auth/RegistrationTest.php` | Registrasi sukses `201`, envelope & tanpa field sensitif, normalisasi nama/email, email duplikat, validasi field & kebijakan kata sandi, rate limit `429` |
+| `tests/Feature/Auth/LoginTest.php` | Login sukses, email tidak terdaftar vs kata sandi salah (pesan & status identik), validasi, rate limit `429` |
 | `tests/Feature/Auth/LogoutTest.php` | Pencabutan token aktif, token lain tetap hidup, tanpa/invalid/revoked token → `401` |
 | `tests/Feature/Auth/CurrentUserTest.php` | Profil `GET /api/user` envelope `{data}`, tanpa `password`/`remember_token`, tanpa token → `401`, token invalid → `401` |
 | `tests/Feature/Auth/TokenExpirationTest.php` | Token ditolak setelah kedaluwarsa, diterima sebelum kedaluwarsa, `expires_in`/`expires_at` sesuai konfigurasi |
+| `tests/Feature/Category/CategoryTest.php` | CRUD kategori, envelope & `Location`, filter tipe, paginasi, normalisasi trim, duplikat case-insensitive, validasi nama/tipe, update, `CATEGORY_IN_USE` (`422`), larangan ubah tipe kategori terpakai, `204`, ID non-numerik/tidak ada → `404` |
+| `tests/Feature/Category/CategoryIsolationTest.php` | Pengguna lain tidak melihat/mengubah/menghapus kategori; `PUT` foreign dengan payload valid maupun tidak → `404 NOT_FOUND` generik; `user_id` di body diabaikan |
+| `tests/Feature/Transaction/TransactionTest.php` | CRUD transaksi, envelope & eager load `category`, `amount` string-safe & validasi (0/negatif/desimal >2/13+ digit), `description` trim→`null`, validasi tanggal kalender/kategori, `category_id` asing → `422`, `204`, ID tidak valid → `404` |
+| `tests/Feature/Transaction/TransactionIsolationTest.php` | Daftar hanya milik sendiri, show/update/delete milik pengguna lain → `404 NOT_FOUND` (termasuk `PUT` payload tidak valid), `category_id` milik orang lain → `422` |
+| `tests/Feature/Transaction/TransactionFilterTest.php` | Filter `search`, `category_id`, `type`, `start_date`/`end_date` (inklusif dan `end_date < start_date` → `422`), `month`, `year`, `sort_by`/`sort_direction`, `page`/`per_page`, kombinasi filter |
+| `tests/Feature/BudgetPeriod/BudgetPeriodTest.php` | Buat periode draf (status/user_id body diabaikan, trim nama), validasi field & rentang tanggal, cegah overlap saat buat/ubah, update/hapus draf, draf dengan transaksi tidak dapat dihapus, periode aktif/selesai tidak dapat diubah/dihapus, approve butuh alokasi → activate → complete, hanya satu periode aktif, isolasi antar-pengguna, list/filter/urut/paginasi |
+| `tests/Feature/Budget/BudgetAllocationTest.php` | CRUD alokasi pada draf, validasi duplikat/kategori pemasukan/kategori asing/nominal tidak valid, total tidak boleh melebihi dana awal, perubahan draf membatalkan persetujuan, perubahan periode aktif tercatat sebagai revisi (created/updated/deleted), periode selesai read-only, isolasi kepemilikan alokasi, kategori yang dipakai anggaran tidak dapat dihapus |
+| `tests/Feature/Budget/BudgetRecommendationTest.php` | Estimasi setara tanpa riwayat & tidak menyimpan alokasi, prioritas ×2 pada mode estimasi, riwayat periode selesai dipakai bila relevan, fallback estimasi bila riwayat tidak memuat pengeluaran kategori terpilih, presisi desimal untuk total tidak rata, validasi kategori/prioritas/kepemilikan, hanya untuk periode draf |
+| `tests/Feature/Budget/BudgetMonitoringTest.php` | Perhitungan dana/utilisasi/alert/panduan harian, alokasi `0` dan anggaran terlampaui secara aman, status defisit/dana habis/periode berakhir, transaksi tanggal mundur dipetakan lewat tanggal transaksi dan dihitung ulang setelah edit/hapus, isolasi berdasarkan rentang tanggal dan kepemilikan pengguna |
 | `tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php` | Contoh bawaan Laravel (GET `/` → 200, `assertTrue`) |
 
-Catatan: test autentikasi memanggil `$this->app['auth']->forgetGuards()` di antara request untuk meniru request HTTP baru.
+Helper test: `tests/Concerns/AuthenticatesUsers.php` (membuat/mengganti pengguna dan mengatur `Authorization` header). Catatan: test memanggil `$this->app['auth']->forgetGuards()` di antara request untuk meniru request HTTP baru.
 
 ## Frontend — Node Test Runner
 
@@ -34,25 +43,40 @@ npm run typecheck
 npm run build
 ```
 
-Cakupan saat ini (22 test, terverifikasi 18 Desember 2026):
+Cakupan saat ini (**54 test** — terverifikasi 19 Desember 2026):
 
 | Berkas | Cakupan |
 |---|---|
 | `tests/validation.test.mjs` | Aturan validasi form login/register (email, nama, kata sandi, konfirmasi) |
 | `tests/errors.test.mjs` | Normalisasi error Axios/Laravel (422, 401, 429, timeout, network, payload rusak) |
 | `tests/auth-helpers.test.mjs` | Parser respons auth/user, atribut cookie sesi (`HttpOnly`, `SameSite=Lax`, `Secure` produksi, `maxAge`), pengecekan origin BFF |
+| `tests/finance-format.test.mjs` | Format rupiah/nominal, tanggal Indonesia, label & gaya tipe kategori |
+| `tests/finance-validation.test.mjs` | Validasi form kategori (nama/tipe) dan transaksi (nominal, tanggal, kategori, deskripsi) |
+| `tests/finance-query.test.mjs` | Parse/serialize filter transaksi ke URLSearchParams (`search`, `type`, `category_id`, `month`, `start_date`, `end_date`, `sort_by`, `sort_direction`, `page`), penanganan nilai tidak valid/default, reset filter |
+| `tests/finance-domain.test.mjs` | Pengelompokan kategori per tipe, label/format pesan error domain (`CATEGORY_IN_USE`, validasi), helper payload/ID BFF (sanitasi kunci sensitif, validasi ID) |
+| `tests/budget-domain.test.mjs` | Konversi nominal ke sen tanpa floating point, format rupiah/negatif, validasi form periode, validasi ambang 1–100 dan form alokasi (kategori/sisa dana), totalalokasi dan sisa dana berbasis sen, clamp persentase & deteksi nominal negatif, helper daftar periode (urut/filter/hitung status), `readOptionalJsonObject` untuk body kosong/objek valid/tidak valid |
 
-## Verifikasi Integrasi &amp; End-to-End
+## Verifikasi Integrasi & End-to-End
 
-Tidak ada suite Playwright/Cypress yang terpasang. Untuk verifikasi nyata, jalankan backend (`php artisan serve`) dan frontend (`npm run build && npm run start` atau `npm run dev`), lalu uji alur HTTP dengan `curl` (cookie jar) atau browser:
+Tidak ada suite Playwright/Cypress yang terpasang. Untuk verifikasi nyata, jalankan backend (`php artisan serve`) dan frontend (`npm run build && npm run start` atau `npm run dev`), lalu uji alur HTTP (cookie jar) atau browser. Alur E2E minimum Fase 1–2 yang sudah pernah dijalankan terhadap MySQL + build production:
 
 1. `POST /api/auth/register` → `201`, respons tanpa `token`, `Set-Cookie: finance_session=...; HttpOnly; SameSite=Lax` (+ `Secure` saat production).
-2. `GET /api/auth/me` dengan cookie → `200` data user; tanpa cookie → `401`.
-3. `GET /dashboard` dengan cookie → `200` HTML berisi nama user; tanpa cookie → `307` ke `/login`.
-4. `POST /api/auth/logout` → `200` dan cookie dihapus; `/api/auth/me` berikutnya `401`.
-5. `POST /api/auth/login` kredensial salah → `401 INVALID_CREDENTIALS`.
-6. `POST /api/auth/*` dengan `Origin` asing → `403 FORBIDDEN`.
-7. Login/register berulang melewati batas → `429 TOO_MANY_REQUESTS` dengan `Retry-After`.
-8. Backend dimatikan → `/api/auth/me` dan `/dashboard` menampilkan penanganan `503` yang ramah (bukan crash).
+2. `GET /api/auth/me` dengan cookie → `200` data user; tanpa cookie → `401`; `GET /categories` tanpa cookie → `307` ke `/login`.
+3. `GET /dashboard`, `/categories`, `/transactions`, `/profile` dengan cookie → `200`.
+4. Kategori: buat income/expense (`201`), duplikat nama (beda huruf) & tipe invalid → `422`, filter `type` + paginasi envelope `links`/`meta`, mutasi `Origin` asing → `403 FORBIDDEN`, hapus kategori terpakai → `422 CATEGORY_IN_USE`, ubah tipe kategori terpakai → `422` pada `errors.type`, hapus kosong → `204`.
+5. Transaksi: buat (`201`, nominal string dua desimal, `category` nested, tanpa `user_id`), validasi nominal/tanggal → `422`, filter kombinasi `search`/`type`/tanggal/`month`/`year`/sort, ubah (`200`), hapus (`204`).
+6. Isolasi: pengguna B melihat daftar kosong, `GET`/`PUT`/`DELETE` resource pengguna A → `404 NOT_FOUND` generik, membuat transaksi dengan `category_id` pengguna A → `422`, ID non-numerik/tidak ada → `404 NOT_FOUND`.
+7. Logout menghapus cookie; request berikutnya dengan cookie lama → `401`.
+8. Body JSON kosong/tidak valid pada mutasi BFF → `400 INVALID_REQUEST`.
+9. Backend dimatikan → halaman menampilkan penanganan `503` yang ramah (bukan crash).
 
-Lihat juga langkah verifikasi di [../getting-started/first-run.md](../getting-started/first-run.md).
+Checklist E2E manual Fase 3 (belum tercatat sebagai run otomatis):
+
+1. Buat periode draf, coba overlap → `422 PERIOD_OVERLAP`, buat alokasi (validasi duplikat, kategori pemasukan, batas dana awal), approve → activate → complete; coba dua periode aktif → `422 ACTIVE_PERIOD_EXISTS`; periode selesai menolak edit/hapus alokasi (`PERIOD_COMPLETED`).
+2. Rekomendasi draf: tanpa riwayat → `estimate`/`low`, kategori prioritas ×2, total = dana awal; request tidak menambah baris `budgets`. Dengan riwayat periode selesai → `historical`, alasan dan keyakinan sesuai.
+3. Periode aktif: create/update/delete alokasi menghasilkan entri `GET /revisions`; update tanpa perubahan tidak menambah revisi.
+4. Ringkasan: transaksi dalam rentang (termasuk tanggal mundur) mengubah angka; transaksi di luar rentang diabaikan; cek batas harian, status kategori `unallocated` untuk anggaran 0, `safe`/`near_limit`/`exceeded`, dan status harian `available`/`deficit`/`no_funds`/`period_ended`.
+5. BFF `/api/budget-periods/**`: ID non-numerik → `404 NOT_FOUND`, origin asing pada mutasi → `403 FORBIDDEN`, body kosong untuk approve/activate/complete diterima, query paginasi/filter diteruskan, `401` menghapus cookie.
+6. UI `/budget-periods`, `/budget-periods/[id]`, `/budget-periods/[id]/monitor`, panel `/dashboard`: state loading/error/empty, dialog alokasi/rekomendasi, konfirmasi status/hapus, label Indonesia.
+
+Lihat juga langkah verifikasi di [../getting-started/first-run.md](../getting-started/first-run.md) dan kontrak di [../api/openapi.yaml](../api/openapi.yaml).
