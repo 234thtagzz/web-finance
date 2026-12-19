@@ -24,7 +24,7 @@ flowchart LR
 | Container | Teknologi | Port | Tanggung jawab |
 |---|---|---|---|
 | Frontend | Next.js 16.5.3, React 19.3.1, TypeScript ^5, Tailwind 4.3.3, Axios, Lucide React | 3000 | UI Neo-Brutalism berbahasa Indonesia (shell/navigasi bersama, form auth, kategori, transaksi dengan filter URL, profil read-only, daftar/detail/monitor periode anggaran), state sesi, panel anggaran aktif di dashboard, BFF `/api/auth/*`, `/api/categories*`, `/api/transactions*`, `/api/budget-periods/**`. |
-| Backend | Laravel ^13.17, PHP ^8.3, Sanctum ^4.0 | 8000 | API JSON, autentikasi token, validasi Form Request, rate limit, isolasi data per pengguna, CRUD kategori/transaksi, siklus hidup periode anggaran, alokasi & revisi, rekomendasi deterministik, ringkasan pemantauan harian berbasis integer sen. |
+| Backend | Laravel ^13.17, PHP ^8.3, Sanctum ^4.0 | 8000 | API JSON, autentikasi token, validasi Form Request, rate limit, isolasi data per pengguna, CRUD kategori/transaksi, siklus hidup periode anggaran, alokasi & revisi, rekomendasi AI dengan fallback deterministik, ringkasan pemantauan harian berbasis integer sen. |
 | Database | MySQL (target proyek, `finance_db`) / SQLite (default template) | 3306 | Persistensi 14 tabel: 9 tabel bawaan Laravel, `categories`, `transactions`, `budget_periods`, `budgets`, `budget_revisions`. Koneksi diatur `DB_CONNECTION` di `.env`. |
 
 Token Sanctum hanya berpindah antara BFF dan backend. Browser tidak pernah memanggil `:8000` secara langsung dan tidak pernah menerima token di body/JavaScript. `recharts` masih terpasang tetapi belum dipakai; grafik tren bulanan dan ekspor laporan belum diimplementasikan.

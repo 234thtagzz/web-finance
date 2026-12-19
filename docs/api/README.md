@@ -34,7 +34,7 @@ Spesifikasi mesin-terbaca ada di [openapi.yaml](./openapi.yaml) (OpenAPI 3.1). S
 | `POST` | `/api/budget-periods/{id}/budgets` | Bearer Sanctum | `throttle:finance` 120/menit | Tambah alokasi (`201` + `Location`); kategori pengeluaran milik sendiri, unik per periode (`DUPLICATE_BUDGET_CATEGORY`), total ≤ dana awal |
 | `PUT` | `/api/budget-periods/{id}/budgets/{budgetId}` | Bearer Sanctum | `throttle:finance` 120/menit | Ubah `planned_amount`/`alert_threshold`; minimal satu field; periode selesai read-only (`PERIOD_COMPLETED`) |
 | `DELETE` | `/api/budget-periods/{id}/budgets/{budgetId}` | Bearer Sanctum | `throttle:finance` 120/menit | Hapus alokasi (`204`); pada periode aktif dicatat sebagai revisi `deleted` |
-| `POST` | `/api/budget-periods/{id}/recommendations` | Bearer Sanctum | `throttle:finance` 120/menit | Hitung rekomendasi deterministik khusus draf (tanpa AI, tidak menyimpan); prioritas berbobot ×2; riwayat ≤3 periode selesai sebelum periode mulai atau fallback estimasi |
+| `POST` | `/api/budget-periods/{id}/recommendations` | Bearer Sanctum | `throttle:finance` 120/menit | Hitung rekomendasi khusus draf (tidak menyimpan): analisis & perhitungan AI via provider OpenAI-compatible, validasi total ≤ dana awal di server, fallback deterministik (prioritas ×2, riwayat ≤3 periode selesai) bila AI gagal/nonaktif |
 | `GET` | `/api/budget-periods/{id}/summary` | Bearer Sanctum | `throttle:finance` 120/menit | Ringkasan & pemantauan server-side: dana tersedia/sisa, batas belanja harian, status kategori, peringatan |
 | `GET` | `/api/budget-periods/{id}/revisions` | Bearer Sanctum | `throttle:finance` 120/menit | Riwayat revisi alokasi periode aktif, urut terbaru, paginasi 20/halaman |
 

@@ -1,6 +1,6 @@
 # Pengenalan Proyek
 
-Personal Finance Management adalah aplikasi web untuk mengelola keuangan pribadi: mencatat pemasukan dan pengeluaran, mengelola kategori, merencanakan anggaran per periode fleksibel, menghitung rekomendasi alokasi deterministik, dan memantau sisa dana serta batas belanja harian.
+Personal Finance Management adalah aplikasi web untuk mengelola keuangan pribadi: mencatat pemasukan dan pengeluaran, mengelola kategori, merencanakan anggaran per periode fleksibel, menghitung rekomendasi alokasi dengan analisis AI (fallback deterministik bila AI tidak tersedia), dan memantau sisa dana serta batas belanja harian.
 
 ## Untuk Siapa
 
@@ -19,16 +19,16 @@ Repository ini telah menyelesaikan **Fase 1 (Fondasi Autentikasi)**, **Fase 2 (I
 | CRUD kategori dan transaksi (filter/urut/paginasi) dengan isolasi `user_id` | `CategoryController`, `TransactionController`, `TransactionFilter`, `Models/{Category,Transaction}.php` |
 | Periode anggaran fleksibel (`draft|active|completed`), persetujuan/aktivasi/penyelesaian, satu periode aktif | `BudgetPeriodController`, `Services/Budget/BudgetPeriodService.php`, `Models/BudgetPeriod.php` |
 | Alokasi anggaran per kategori pengeluaran, batas total ≤ dana awal, riwayat revisi | `BudgetController`, `Services/Budget/BudgetAllocationService.php`, `Models/{Budget,BudgetRevision}.php` |
-| Rekomendasi deterministik (tanpa AI, tidak otomatis disimpan) & pemantauan server-side/batas belanja harian | `Services/Budget/BudgetRecommendationService.php`, `Services/Budget/BudgetMonitoringService.php`, `Support/Money.php` |
+| Rekomendasi berbasis AI dengan validasi server dan fallback deterministik (tidak otomatis disimpan) & pemantauan server-side/batas belanja harian | `Services/Budget/BudgetRecommendationService.php`, `Services/Budget/BudgetRecommendationAiClient.php`, `Services/Budget/BudgetMonitoringService.php`, `Support/Money.php` |
 | 29 operasi API + 14 tabel dari 9 migration (9 tabel bawaan Laravel + `categories` + `transactions` + `budget_periods` + `budgets` + `budget_revisions`) | `routes/api.php`, `database/migrations/` |
-| Konfigurasi Sanctum & CORS | `config/sanctum.php`, `config/cors.php` |
-| Test backend (**100 test, 929 assertion**) dan frontend (**54 test**) | `finance-backend/tests/**`, `finance-frontend/tests/*.test.mjs` |
+| Konfigurasi Sanctum, CORS & provider AI | `config/sanctum.php`, `config/cors.php`, `config/services.php` |
+| Test backend (**104 test, 968 assertion**) dan frontend (**54 test**) | `finance-backend/tests/**`, `finance-frontend/tests/*.test.mjs` |
 
 Yang **belum ada**: ringkasan saldo/agregasi lintas periode di dashboard, grafik tren bulanan (Recharts terpasang tetapi belum dipakai), ekspor laporan CSV/PDF, verifikasi email & reset kata sandi, manajemen sesi perangkat, serta ubah profil/ganti kata sandi. Spesifikasi produk lengkapnya ada di [requirements.md](../project/requirements.md); status terperinci di [status.md](../project/status.md).
 
 ## Cara Menggunakan Dokumentasi Ini
 
 - Baru di proyek ini? Ikuti berurutan: [prerequisites.md](./prerequisites.md) → [installation.md](./installation.md) → [environment-setup.md](./environment-setup.md) → [first-run.md](./first-run.md).
-- Ingin paham sistem? Baca [architecture/overview.md](../architecture/overview.md) dan [ADR-0004](../architecture/decisions/ADR-0004-budget-lifecycle-and-monitoring.md).
+- Ingin paham sistem? Baca [architecture/overview.md](../architecture/overview.md), [ADR-0004](../architecture/decisions/ADR-0004-budget-lifecycle-and-monitoring.md), dan [ADR-0005](../architecture/decisions/ADR-0005-ai-budget-recommendations.md).
 - Ingin memanggil API? Baca [api/README.md](../api/README.md).
 - Ingin berkontribusi? Baca [../../CONTRIBUTING.md](../../CONTRIBUTING.md).

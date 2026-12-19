@@ -9,6 +9,7 @@
 | Token Sanctum | Disimpan sebagai hash (`token` varchar(64) UNIQUE); teks asli hanya dikembalikan sekali pada respons register/login backend, lalu disimpan server Next.js di cookie `finance_session` (`HttpOnly`, `SameSite=Lax`, `Secure` di production) dan tidak pernah dikirim ke browser |
 | Payload sesi | Tabel `sessions` (driver database default template) |
 | Kredensial environment | `.env` dan `.env.local` ter-ignore; dokumentasi hanya menyebut nama variabel. `API_BASE_URL` adalah konfigurasi server-side (tanpa awalan `NEXT_PUBLIC_`) |
+| Kredensial provider AI | `AI_API_KEY` hanya di environment backend; tidak pernah dikirim ke browser/frontend atau dicatat di log (log kegagalan hanya memuat kelas exception) |
 | Data kategori | Dimiliki per `user_id`; semua query lewat relasi pengguna token; `user_id` tidak diekspos di resource; kategori milik orang lain → `404` generik |
 | Data transaksi | Dimiliki per `user_id`; `category_id` harus milik pengguna yang sama; nominal string-safe dari `DECIMAL(15,2)`; resource tidak memuat `user_id` |
 | Data anggaran (periode, alokasi, revisi) | Dimiliki per `user_id` melalui periode; semua query/aksi melalui relasi pengguna token atau periode yang sudah diverifikasi; resource tidak memuat `user_id`; nominal `DECIMAL(15,2)` dan dihitung dengan integer sen (`Money`) |
@@ -24,6 +25,16 @@ Akses data melalui Eloquent/Query Builder Laravel memakai parameter binding. Jan
 - Klien: `lib/auth/validation.ts`, `lib/finance/validation.ts`, dan `lib/finance/budget.ts` memberi umpan balik lebih awal dengan aturan yang selaras, tetapi validasi server tetap sumber kebenaran.
 - BFF: `readJsonObject` menolak body yang bukan objek JSON (`400 INVALID_REQUEST`); `readOptionalJsonObject` mengizinkan body kosong untuk aksi tanpa body (`approve`/`activate`/`complete`) namun tetap menolak objek/JSON tidak valid; ID route harus bilangan bulat positif; payload/respons disaring kunci sensitifnya (`lib/finance/payload.ts`).
 - Isolasi: `user_id` hanya dari `$request->user()`; `category_id` transaksi/alokasi harus milik pengguna yang sama; periode/alokasi asing → `404 NOT_FOUND` generik; ringkasan hanya menghitung transaksi milik pemilik periode dalam rentang tanggal periode.
+
+## Pemrosesan Data oleh Provider AI (Opsional)
+
+Saat `AI_API_KEY` terkonfigurasi dan `AI_RECOMMENDATIONS_ENABLED=true`, endpoint rekomendasi anggaran mengirim konteks agregat ke `POST {AI_BASE_URL}/chat/completions` milik provider yang Anda konfigurasi:
+
+- **Dikirim:** tanggal mulai/selesai periode, dana awal (`initial_amount`), jumlah periode riwayat yang diperiksa, serta per kategori pengeluaran terpilih — `category_id`, nama kategori, status prioritas, total dan rata-rata pengeluaran historis.
+- **Tidak dikirim:** email, nama pengguna, kata sandi, token Sanctum, deskripsi transaksi, ID pengguna, maupun data transaksi individual.
+- Nama kategori diperlakukan sebagai data tidak tepercaya dalam prompt (bukan instruksi); keluaran model divalidasi ketat server (ID/nominal/confidence) dan total diskalakan agar tidak melebihi dana awal, sehingga prompt injection tidak dapat merusak batas anggaran.
+- Bila AI nonaktif/gagal/timeout, tidak ada data yang dikirim dan sistem memakai fallback deterministik.
+- Operator yang mengaktifkan AI bertanggung jawab atas kebijakan retensi/privasi provider dan kepatuhan yang berlaku; jangan aktifkan provider yang tidak dipercaya untuk data keuangan.
 
 ## XSS & Frontend
 

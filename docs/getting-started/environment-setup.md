@@ -23,12 +23,20 @@ QUEUE_CONNECTION=database
 
 FRONTEND_URL=http://localhost:3000
 SANCTUM_EXPIRATION=1440
+
+# Opsional — rekomendasi anggaran AI (OpenAI-compatible /chat/completions)
+AI_RECOMMENDATIONS_ENABLED=true
+AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=<api-key-provider-anda>
+AI_MODEL=gpt-4o-mini
+AI_TIMEOUT=20
 ```
 
 Catatan penting:
 
 - Template `.env.example` bawaan Laravel memakai `DB_CONNECTION=sqlite` dan tidak memuat `DB_HOST`/`DB_PORT`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD`. Tambahkan kelimanya secara manual untuk MySQL.
 - `FRONTEND_URL` mengatur `allowed_origins` CORS (`config/cors.php`); `SANCTUM_EXPIRATION` mengatur masa berlaku token Sanctum dalam menit (`config/sanctum.php`, default `1440` = 24 jam; nilai `<= 0` menonaktifkan kedaluwarsa).
+- `AI_*` bersifat opsional: bila `AI_API_KEY` kosong, `AI_RECOMMENDATIONS_ENABLED=false`, atau provider gagal/timeout, endpoint rekomendasi memakai fallback deterministik tanpa error ke pengguna. Bila diisi, backend mengirim konteks **agregat** (tanggal & dana awal periode, nama/ID/prioritas kategori, total & rata-rata historis) ke `POST {AI_BASE_URL}/chat/completions` — tidak mengirim email, nama pengguna, deskripsi transaksi, atau token. Jangan pernah menaruh `AI_API_KEY` di frontend/`NEXT_PUBLIC_*`.
 - `APP_KEY` diisi otomatis oleh `php artisan key:generate` — jangan diisi manual dan jangan pernah dibagikan.
 - Kredensial di atas adalah contoh placeholder; nilai nyata hanya di komputer lokal developer.
 

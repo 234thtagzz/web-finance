@@ -21,7 +21,7 @@ finance-backend/
 │   │   ├── Controllers/Api/TransactionController.php   # CRUD + filter/sort/paginasi transaksi
 │   │   ├── Controllers/Api/BudgetPeriodController.php  # CRUD periode + approve/activate/complete
 │   │   ├── Controllers/Api/BudgetController.php        # CRUD alokasi anggaran
-│   │   ├── Controllers/Api/BudgetRecommendationController.php # rekomendasi deterministik
+│   │   ├── Controllers/Api/BudgetRecommendationController.php # rekomendasi AI + fallback
 │   │   ├── Controllers/Api/BudgetSummaryController.php # ringkasan pemantauan
 │   │   ├── Controllers/Api/BudgetRevisionController.php # riwayat revisi
 │   │   ├── Requests/Auth/{RegisterRequest,LoginRequest}.php
@@ -31,7 +31,7 @@ finance-backend/
 │   │   ├── Requests/Budget/{ListBudgetsRequest,StoreBudgetRequest,UpdateBudgetRequest,RecommendationRequest}.php
 │   │   └── Resources/{UserResource,CategoryResource,TransactionResource,BudgetPeriodResource,BudgetResource,BudgetRevisionResource}.php
 │   ├── Models/{User,Category,Transaction,BudgetPeriod,Budget,BudgetRevision}.php
-│   ├── Services/Budget/{BudgetPeriodService,BudgetAllocationService,BudgetRecommendationService,BudgetMonitoringService}.php
+│   ├── Services/Budget/{BudgetPeriodService,BudgetAllocationService,BudgetRecommendationService,BudgetRecommendationAiClient,BudgetMonitoringService}.php
 │   ├── Support/Money.php                               # integer sen, normalisasi/format, alokasi proporsional
 │   ├── Exceptions/BudgetRuleViolation.php              # error domain anggaran 422 {message, code, errors?}
 │   └── Providers/AppServiceProvider.php                # RateLimiter login, register, finance
@@ -63,7 +63,7 @@ Belum ada: endpoint agregasi/grafik dashboard lintas periode, ekspor laporan, ve
 - `GET/POST /api/transactions`, `GET/PUT/DELETE /api/transactions/{id}` → `auth:sanctum` → `throttle:finance` → Form Request transaksi → `TransactionController` → `TransactionResource` (eager load `category`). Query lewat `$request->user()->transactions()`. `UpdateTransactionRequest` mengecek kepemilikan sebelum validasi (`404` untuk resource asing).
 - `GET/POST /api/budget-periods`, `GET/PUT/DELETE /api/budget-periods/{id}`, `POST /api/budget-periods/{id}/{approve,activate,complete}` → `BudgetPeriodController` → `BudgetPeriodService` → `BudgetPeriodResource`. Kepemilikan periode dicek lewat Form Request/relasi pengguna; aturan overlap, status, dan satu periode aktif ada di service (transaksi database + `lockForUpdate`).
 - `GET/POST /api/budget-periods/{id}/budgets`, `PUT/DELETE /api/budget-periods/{id}/budgets/{budgetId}` → `BudgetController` → `BudgetAllocationService` → `BudgetResource`. Kategori harus pengeluaran milik pengguna, unik per periode, total ≤ dana awal; perubahan draf membatalkan `approved_at`, perubahan periode aktif mencatat `budget_revisions`.
-- `POST /api/budget-periods/{id}/recommendations` → `BudgetRecommendationController` → `BudgetRecommendationService` (hanya draf; tidak menulis database).
+- `POST /api/budget-periods/{id}/recommendations` → `BudgetRecommendationController` → `BudgetRecommendationService` (hanya draf; tidak menulis database). Bila `AI_*` terkonfigurasi, `BudgetRecommendationAiClient` memanggil endpoint OpenAI-compatible `POST {AI_BASE_URL}/chat/completions` via HTTP client Laravel `Http::timeout(...)`; output AI divalidasi ketat di server (ID kategori lengkap/unik, nominal string desimal via `Money::toCents`, total diskalakan dengan `Money::allocateByWeights` bila melebihi dana awal), dan bila AI nonaktif/gagal/tidak valid, service memakai fallback deterministik.
 - `GET /api/budget-periods/{id}/summary` → `BudgetSummaryController` → `BudgetMonitoringService` (membaca transaksi dalam rentang tanggal inklusif; menghitung integer sen, status, alert, batas harian).
 - `GET /api/budget-periods/{id}/revisions` → `BudgetRevisionController` → riwayat revisi terpaginasikan 20/halaman.
 - ID route dibatasi `->whereNumber('id')`; path non-numerik/tidak ada → `404 {"message":"Data tidak ditemukan.","code":"NOT_FOUND"}`.
@@ -82,7 +82,7 @@ php artisan serve          # http://localhost:8000
 php artisan test           # PHPUnit (SQLite :memory:)
 ```
 
-Skrip composer juga menyediakan `composer setup` dan `composer dev`; untuk proyek ini lebih jelas menjalankan perintah di atas secara eksplisit. Hasil verifikasi terakhir: **100 test, 929 assertion lulus**.
+Skrip composer juga menyediakan `composer setup` dan `composer dev`; untuk proyek ini lebih jelas menjalankan perintah di atas secara eksplisit. Hasil verifikasi terakhir: **104 test, 968 assertion lulus**.
 
 ## Pola untuk Fitur Baru (Wajib Diikuti)
 

@@ -141,7 +141,7 @@ flowchart TB
 | Form Request | `app/Http/Requests/{Auth,Category,Transaction,BudgetPeriod,Budget}/*.php` | Normalisasi input, validasi, pesan Indonesia; cek kepemilikan periode/alokasi/kategori sebelum validasi field |
 | Resource | `app/Http/Resources/{User,Category,Transaction,BudgetPeriod,Budget,BudgetRevision}Resource.php` | Bentuk JSON aman (tanpa `user_id`, password, token) |
 | Model | `app/Models/{User,Category,Transaction,BudgetPeriod,Budget,BudgetRevision}.php` | Relasi Eloquent, `#[Fillable]`, `#[Hidden]`, cast `hashed`/`decimal:2`/`date`; helper status periode |
-| Service anggaran | `app/Services/Budget/{BudgetPeriodService,BudgetAllocationService,BudgetRecommendationService,BudgetMonitoringService}.php` | Aturan domain status/overlap/aktivasi, batas alokasi & revisi, rekomendasi deterministik, ringkasan & status pemantauan |
+| Service anggaran | `app/Services/Budget/{BudgetPeriodService,BudgetAllocationService,BudgetRecommendationService,BudgetRecommendationAiClient,BudgetMonitoringService}.php` | Aturan domain status/overlap/aktivasi, batas alokasi & revisi, rekomendasi AI dengan validasi server + fallback deterministik, ringkasan & status pemantauan |
 | Uang & exception | `app/Support/Money.php`, `app/Exceptions/BudgetRuleViolation.php` | Integer sen, format/normalisasi `DECIMAL(15,2)`, alokasi proporsional largest-remainder; error domain `422 {message, code, errors?}` |
 | Rate limiter | `app/Providers/AppServiceProvider.php` | `login` (10/email+IP, 30/IP), `register` (10/IP), `finance` (120/menit per user_id fallback IP) |
 | Exception JSON | `bootstrap/app.php` | Format seragam `UNAUTHENTICATED`, `VALIDATION_ERROR`, `TOO_MANY_REQUESTS`, `NOT_FOUND`; `BudgetRuleViolation` untuk aturan anggaran |

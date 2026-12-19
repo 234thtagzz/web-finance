@@ -33,7 +33,7 @@
           </thead>
           <tbody>
             <tr><td>Periode uang saku fleksibel</td><td>Tetapkan tanggal mulai &amp; akhir jatah uang saku (bukan selalu tanggal 1), status draf/aktif/selesai, persetujuan &amp; aktivasi</td><td><strong>Terimplementasi (Fase 3)</strong></td></tr>
-            <tr><td>Alokasi dana per kategori</td><td>Makanan, transportasi, kos, hiburan, akademik, darurat; batas total &le; dana awal, rekomendasi deterministik, riwayat revisi</td><td><strong>Terimplementasi (Fase 3)</strong></td></tr>
+            <tr><td>Alokasi dana per kategori</td><td>Makanan, transportasi, kos, hiburan, akademik, darurat; batas total &le; dana awal, rekomendasi berbasis AI dengan validasi server &amp; fallback deterministik, riwayat revisi</td><td><strong>Terimplementasi (Fase 3)</strong></td></tr>
             <tr><td>Pencatatan transaksi</td><td>Pemasukan &amp; pengeluaran per kategori; dipetakan ke periode berdasarkan tanggal transaksi</td><td><strong>Terimplementasi (Fase 2)</strong></td></tr>
             <tr><td>Sisa aman per hari</td><td>Dana tersisa / hari yang masih berjalan + batas belanja harian server-side</td><td><strong>Terimplementasi (Fase 3)</strong></td></tr>
             <tr><td>Peringatan anggaran</td><td>Kategori mendekati/melewati alokasi (aman, mendekati batas, melebihi, tanpa alokasi)</td><td><strong>Terimplementasi (Fase 3)</strong></td></tr>
@@ -146,7 +146,7 @@ npm run dev                 # http://localhost:3000</pre>
       <h2>PENTING DIBACA</h2>
       <div class="brutal-card warn">
         <p class="text-red bold">FASE 1 (AUTENTIKASI), FASE 2 (KATEGORI + TRANSAKSI), DAN FASE 3 (ANGGARAN &amp; PEMANTAUAN) SELESAI.</p>
-        <p>Backend menyediakan 29 operasi: auth (<code>POST /api/register</code>, <code>POST /api/login</code>, <code>POST /api/logout</code>, <code>GET /api/user</code>), CRUD <code>/api/categories*</code> dan <code>/api/transactions*</code>, serta <code>/api/budget-periods*</code> (periode, alokasi, rekomendasi deterministik, persetujuan/aktivasi/penyelesaian, ringkasan pemantauan, riwayat revisi) dengan isolasi data per pengguna. Frontend memiliki halaman <code>/login</code>, <code>/register</code>, <code>/dashboard</code> (panel anggaran aktif), <code>/categories</code>, <code>/transactions</code>, <code>/budget-periods</code>, <code>/budget-periods/[id]</code>, <code>/budget-periods/[id]/monitor</code>, dan <code>/profile</code> terproteksi melalui BFF cookie HttpOnly. Ringkasan/grafik tren lintas periode dan ekspor laporan BELUM ada. Tidak ada klaim fitur yang tidak didukung source code.</p>
+        <p>Backend menyediakan 29 operasi: auth (<code>POST /api/register</code>, <code>POST /api/login</code>, <code>POST /api/logout</code>, <code>GET /api/user</code>), CRUD <code>/api/categories*</code> dan <code>/api/transactions*</code>, serta <code>/api/budget-periods*</code> (periode, alokasi, rekomendasi berbasis AI dengan fallback deterministik, persetujuan/aktivasi/penyelesaian, ringkasan pemantauan, riwayat revisi) dengan isolasi data per pengguna. Frontend memiliki halaman <code>/login</code>, <code>/register</code>, <code>/dashboard</code> (panel anggaran aktif), <code>/categories</code>, <code>/transactions</code>, <code>/budget-periods</code>, <code>/budget-periods/[id]</code>, <code>/budget-periods/[id]/monitor</code>, dan <code>/profile</code> terproteksi melalui BFF cookie HttpOnly. Ringkasan/grafik tren lintas periode dan ekspor laporan BELUM ada. Tidak ada klaim fitur yang tidak didukung source code.</p>
       </div>
     </section>
 

@@ -37,11 +37,13 @@ interface AppliedEntry {
 }
 
 const DATA_SOURCE_LABELS: Record<string, string> = {
+  ai: "Analisis AI",
   historical: "Riwayat pengeluaran",
   estimate: "Estimasi awal",
 };
 
 const CONFIDENCE_LABELS: Record<string, string> = {
+  high: "Keyakinan tinggi",
   medium: "Keyakinan sedang",
   low: "Keyakinan rendah",
 };
@@ -265,7 +267,7 @@ export function BudgetRecommendationDialog({
   return (
     <NeoDialog
       title="Rekomendasi anggaran"
-      description="Pilih kategori pengeluaran, tandai prioritas bila perlu, lalu hitung rekomendasi deterministik berbasis riwayat periode selesai bila tersedia."
+      description="Pilih kategori pengeluaran, tandai prioritas bila perlu, lalu hitung rekomendasi dengan analisis AI. Bila AI tidak tersedia, sistem memakai perhitungan deterministik berbasis riwayat periode selesai."
       size="lg"
       onClose={isCalculating || isApplying ? () => undefined : onClose}
     >
@@ -369,9 +371,11 @@ export function BudgetRecommendationDialog({
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={`neo-chip ${
-                    recommendation.data_source === "historical"
-                      ? "bg-accent-green"
-                      : "bg-accent-blue"
+                    recommendation.data_source === "ai"
+                      ? "bg-accent-pink"
+                      : recommendation.data_source === "historical"
+                        ? "bg-accent-green"
+                        : "bg-accent-blue"
                   }`}
                 >
                   {DATA_SOURCE_LABELS[recommendation.data_source] ??
@@ -391,11 +395,25 @@ export function BudgetRecommendationDialog({
                 ) : null}
               </div>
               <p className="text-sm leading-relaxed text-muted">
-                {recommendation.data_source === "historical"
-                  ? "Rekomendasi memakai rata-rata pengeluaran kategori pada hingga tiga periode selesai terakhir sebelum periode ini. Kategori prioritas diberi bobot dua kali lipat. Jumlah dapat disesuaikan sebelum diterapkan."
-                  : "Riwayat pengeluaran kategori yang dipilih belum mencukupi, sehingga rekomendasi memakai estimasi setara dana awal dengan bobot dua kali lipat untuk kategori prioritas. Jumlah dapat disesuaikan sebelum diterapkan."}
+                {recommendation.data_source === "ai"
+                  ? "AI menganalisis dana awal, prioritas kategori, dan riwayat pengeluaran Anda. Hasil perhitungan AI sudah divalidasi server agar total tidak melebihi dana awal; jumlah tetap dapat disesuaikan sebelum diterapkan."
+                  : recommendation.data_source === "historical"
+                    ? "Rekomendasi memakai rata-rata pengeluaran kategori pada hingga tiga periode selesai terakhir sebelum periode ini. Kategori prioritas diberi bobot dua kali lipat. Jumlah dapat disesuaikan sebelum diterapkan."
+                    : "Riwayat pengeluaran kategori yang dipilih belum mencukupi, sehingga rekomendasi memakai estimasi setara dana awal dengan bobot dua kali lipat untuk kategori prioritas. Jumlah dapat disesuaikan sebelum diterapkan."}
               </p>
             </div>
+
+            {recommendation.summary ? (
+              <div
+                role="status"
+                className="rounded-[6px] border-[3px] border-ink bg-accent-blue p-3.5"
+              >
+                <h4 className="font-display text-sm font-bold">Analisis AI</h4>
+                <p className="mt-1 text-sm leading-relaxed text-ink">
+                  {recommendation.summary}
+                </p>
+              </div>
+            ) : null}
 
             <ul className="flex flex-col gap-3">
               {recommendation.categories.map((item) => {

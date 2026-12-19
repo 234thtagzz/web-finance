@@ -103,9 +103,9 @@ export type BudgetCategoryStatus = "safe" | "near_limit" | "exceeded" | "unalloc
 
 export type DailySpendingStatus = "available" | "deficit" | "no_funds" | "period_ended";
 
-export type RecommendationDataSource = "historical" | "estimate";
+export type RecommendationDataSource = "ai" | "historical" | "estimate";
 
-export type RecommendationConfidence = "medium" | "low";
+export type RecommendationConfidence = "high" | "medium" | "low";
 
 export type BudgetRevisionAction = "created" | "updated" | "deleted";
 
@@ -208,6 +208,7 @@ export interface BudgetRecommendation {
   unallocated_amount: string;
   data_source: RecommendationDataSource;
   history_period_count: number;
+  summary: string | null;
   categories: RecommendationItem[];
 }
 

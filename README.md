@@ -9,7 +9,7 @@ STATUS: FASE 1 (AUTENTIKASI), FASE 2 (KATEGORI + TRANSAKSI), DAN FASE 3 (PERIODE
 </p>
 
 <p style="margin-top: 1rem; font-size: 0.9rem;">
-Backend Laravel menyediakan API autentikasi (register, login, logout, profil; Sanctum, token kedaluwarsa, rate limit), CRUD kategori dan transaksi, serta periode anggaran, alokasi manual, rekomendasi deterministik, persetujuan/aktivasi, riwayat revisi, dan ringkasan pemantauan dengan isolasi data per pengguna. Frontend Next.js bergaya Neo-Brutalism menyediakan halaman <code>/login</code>, <code>/register</code>, <code>/dashboard</code>, <code>/categories</code>, <code>/transactions</code>, <code>/profile</code>, <code>/budget-periods</code>, <code>/budget-periods/[id]</code>, dan <code>/budget-periods/[id]/monitor</code> melalui BFF cookie <code>HttpOnly</code>. Detailnya di <a href="./docs/project/status.md">docs/project/status.md</a>.
+Backend Laravel menyediakan API autentikasi (register, login, logout, profil; Sanctum, token kedaluwarsa, rate limit), CRUD kategori dan transaksi, serta periode anggaran, alokasi manual, rekomendasi berbasis AI dengan validasi server dan fallback deterministik, persetujuan/aktivasi, riwayat revisi, dan ringkasan pemantauan dengan isolasi data per pengguna. Frontend Next.js bergaya Neo-Brutalism menyediakan halaman <code>/login</code>, <code>/register</code>, <code>/dashboard</code>, <code>/categories</code>, <code>/transactions</code>, <code>/profile</code>, <code>/budget-periods</code>, <code>/budget-periods/[id]</code>, dan <code>/budget-periods/[id]/monitor</code> melalui BFF cookie <code>HttpOnly</code>. Detailnya di <a href="./docs/project/status.md">docs/project/status.md</a>.
 </p>
 
 </div>
@@ -23,7 +23,7 @@ Backend Laravel menyediakan API autentikasi (register, login, logout, profil; Sa
 | Manajemen pemasukan &amp; pengeluaran | **Terimplementasi (Fase 2)** — CRUD transaksi, filter (cari, tipe, kategori, tanggal, bulan, tahun), urut, paginasi, filter tersinkron URL |
 | Profil pengguna | **Terimplementasi (dasar)** — `/profile` read-only dari `/api/user` |
 | Periode &amp; alokasi anggaran | **Terimplementasi (Fase 3)** — periode fleksibel `draft/active/completed`, alokasi per kategori pengeluaran, batas dana awal, riwayat revisi, persetujuan/aktivasi |
-| Rekomendasi anggaran | **Terimplementasi (Fase 3)** — deterministik berbasis riwayat hingga 3 periode selesai/estimasi, prioritas ×2, tidak otomatis disimpan |
+| Rekomendasi anggaran | **Terimplementasi (Fase 3)** — analisis & perhitungan AI (provider OpenAI-compatible) dengan validasi server, fallback deterministik berbasis riwayat hingga 3 periode selesai/estimasi, prioritas ×2, tidak otomatis disimpan |
 | Pemantauan &amp; batas belanja harian | **Terimplementasi (Fase 3)** — `/budget-periods/[id]/monitor`, ringkasan server-side, status &amp; peringatan kategori |
 | Dashboard terproteksi | **Panel anggaran aktif nyata** — profil, pintasan, ringkasan sisa dana/batas harian/peringatan periode aktif; grafik tren bulanan belum ada |
 | Grafik keuangan bulanan &amp; ekspor laporan | Belum diimplementasikan (`recharts` terpasang, belum dipakai) |
@@ -91,7 +91,7 @@ Buka `http://localhost:3000` lalu daftar di `/register`. Setelah login, kelola k
 
 ## Environment
 
-Variabel utama backend: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `FRONTEND_URL`, `SANCTUM_EXPIRATION`. Frontend: `API_BASE_URL` (server-side, bukan `NEXT_PUBLIC_*`). Daftar lengkap di [docs/operations/configuration.md](./docs/operations/configuration.md). Jangan pernah meng-commit berkas `.env`/`.env.local`.
+Variabel utama backend: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `FRONTEND_URL`, `SANCTUM_EXPIRATION`, serta opsional `AI_RECOMMENDATIONS_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT` untuk rekomendasi AI (kosongkan `AI_API_KEY` untuk fallback deterministik). Frontend: `API_BASE_URL` (server-side, bukan `NEXT_PUBLIC_*`). Daftar lengkap di [docs/operations/configuration.md](./docs/operations/configuration.md). Jangan pernah meng-commit berkas `.env`/`.env.local`.
 
 ## Database
 
@@ -107,7 +107,7 @@ Database target: MySQL `finance_db` (dibuat manual). Template `.env.example` baw
 
 ## Pengujian
 
-Backend: `php artisan test` (PHPUnit, SQLite `:memory:`) — **100 test, 929 assertion** mencakup registrasi, login, logout, profil, kedaluwarsa token, rate limit, CRUD kategori/transaksi, filter/urut/paginasi transaksi, isolasi antar-pengguna, serta periode anggaran, alokasi, rekomendasi, pemantauan, dan riwayat revisi. Frontend: `npm test` (Node test runner bawaan, **54 test**) mencakup validasi, normalisasi error, helper auth/BFF, format nominal/tanggal, validasi keuangan, query filter URL, payload/domain, dan domain anggaran; ditambah `npm run lint`, `npm run typecheck`, dan `npm run build` (terverifikasi 19 Desember 2026). Belum ada suite browser otomatis. Lihat [docs/development/testing.md](./docs/development/testing.md).
+Backend: `php artisan test` (PHPUnit, SQLite `:memory:`) — **104 test, 968 assertion** mencakup registrasi, login, logout, profil, kedaluwarsa token, rate limit, CRUD kategori/transaksi, filter/urut/paginasi transaksi, isolasi antar-pengguna, serta periode anggaran, alokasi, rekomendasi (termasuk integrasi AI via `Http::fake`, penskalaan total, dan fallback), pemantauan, dan riwayat revisi. Frontend: `npm test` (Node test runner bawaan, **54 test**) mencakup validasi, normalisasi error, helper auth/BFF, format nominal/tanggal, validasi keuangan, query filter URL, payload/domain, dan domain anggaran; ditambah `npm run lint`, `npm run typecheck`, dan `npm run build` (terverifikasi 19 Desember 2026). Belum ada suite browser otomatis. Lihat [docs/development/testing.md](./docs/development/testing.md).
 
 ## Dokumentasi
 

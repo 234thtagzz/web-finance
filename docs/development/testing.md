@@ -9,7 +9,7 @@ Konfigurasi: `finance-backend/phpunit.xml` (test suite `Unit` → `tests/Unit`, 
 php artisan test
 ```
 
-Cakupan saat ini (**100 test, 929 assertion** — terverifikasi 19 Desember 2026):
+Cakupan saat ini (**104 test, 968 assertion** — terverifikasi 19 Desember 2026):
 
 | Berkas | Cakupan |
 |---|---|
@@ -25,7 +25,7 @@ Cakupan saat ini (**100 test, 929 assertion** — terverifikasi 19 Desember 2026
 | `tests/Feature/Transaction/TransactionFilterTest.php` | Filter `search`, `category_id`, `type`, `start_date`/`end_date` (inklusif dan `end_date < start_date` → `422`), `month`, `year`, `sort_by`/`sort_direction`, `page`/`per_page`, kombinasi filter |
 | `tests/Feature/BudgetPeriod/BudgetPeriodTest.php` | Buat periode draf (status/user_id body diabaikan, trim nama), validasi field & rentang tanggal, cegah overlap saat buat/ubah, update/hapus draf, draf dengan transaksi tidak dapat dihapus, periode aktif/selesai tidak dapat diubah/dihapus, approve butuh alokasi → activate → complete, hanya satu periode aktif, isolasi antar-pengguna, list/filter/urut/paginasi |
 | `tests/Feature/Budget/BudgetAllocationTest.php` | CRUD alokasi pada draf, validasi duplikat/kategori pemasukan/kategori asing/nominal tidak valid, total tidak boleh melebihi dana awal, perubahan draf membatalkan persetujuan, perubahan periode aktif tercatat sebagai revisi (created/updated/deleted), periode selesai read-only, isolasi kepemilikan alokasi, kategori yang dipakai anggaran tidak dapat dihapus |
-| `tests/Feature/Budget/BudgetRecommendationTest.php` | Estimasi setara tanpa riwayat & tidak menyimpan alokasi, prioritas ×2 pada mode estimasi, riwayat periode selesai dipakai bila relevan, fallback estimasi bila riwayat tidak memuat pengeluaran kategori terpilih, presisi desimal untuk total tidak rata, validasi kategori/prioritas/kepemilikan, hanya untuk periode draf |
+| `tests/Feature/Budget/BudgetRecommendationTest.php` | Estimasi setara tanpa riwayat & tidak menyimpan alokasi, prioritas ×2 pada mode estimasi, riwayat periode selesai dipakai bila relevan, fallback estimasi bila riwayat tidak memuat pengeluaran kategori terpilih, presisi desimal untuk total tidak rata, validasi kategori/prioritas/kepemilikan, hanya untuk periode draf; integrasi AI via `Http::fake` (happy path `data_source: ai` + `summary`/`confidence`, validasi request hanya konteks agregat tanpa email, penskalaan proporsional bila total AI melebihi dana awal, fallback saat HTTP gagal/payload tidak valid) |
 | `tests/Feature/Budget/BudgetMonitoringTest.php` | Perhitungan dana/utilisasi/alert/panduan harian, alokasi `0` dan anggaran terlampaui secara aman, status defisit/dana habis/periode berakhir, transaksi tanggal mundur dipetakan lewat tanggal transaksi dan dihitung ulang setelah edit/hapus, isolasi berdasarkan rentang tanggal dan kepemilikan pengguna |
 | `tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php` | Contoh bawaan Laravel (GET `/` → 200, `assertTrue`) |
 
@@ -73,7 +73,7 @@ Tidak ada suite Playwright/Cypress yang terpasang. Untuk verifikasi nyata, jalan
 Checklist E2E manual Fase 3 (belum tercatat sebagai run otomatis):
 
 1. Buat periode draf, coba overlap → `422 PERIOD_OVERLAP`, buat alokasi (validasi duplikat, kategori pemasukan, batas dana awal), approve → activate → complete; coba dua periode aktif → `422 ACTIVE_PERIOD_EXISTS`; periode selesai menolak edit/hapus alokasi (`PERIOD_COMPLETED`).
-2. Rekomendasi draf: tanpa riwayat → `estimate`/`low`, kategori prioritas ×2, total = dana awal; request tidak menambah baris `budgets`. Dengan riwayat periode selesai → `historical`, alasan dan keyakinan sesuai.
+2. Rekomendasi draf: tanpa `AI_*` atau saat AI gagal → tanpa riwayat `estimate`/`low`, prioritas ×2, total = dana awal; request tidak menambah baris `budgets`. Dengan riwayat periode selesai → `historical`, alasan dan keyakinan sesuai. Dengan provider AI terkonfigurasi + `AI_API_KEY` → `data_source: ai`, `summary` terisi, nominal/alasan/confidence dari AI tervalidasi server, dan total tidak pernah melebihi dana awal.
 3. Periode aktif: create/update/delete alokasi menghasilkan entri `GET /revisions`; update tanpa perubahan tidak menambah revisi.
 4. Ringkasan: transaksi dalam rentang (termasuk tanggal mundur) mengubah angka; transaksi di luar rentang diabaikan; cek batas harian, status kategori `unallocated` untuk anggaran 0, `safe`/`near_limit`/`exceeded`, dan status harian `available`/`deficit`/`no_funds`/`period_ended`.
 5. BFF `/api/budget-periods/**`: ID non-numerik → `404 NOT_FOUND`, origin asing pada mutasi → `403 FORBIDDEN`, body kosong untuk approve/activate/complete diterima, query paginasi/filter diteruskan, `401` menghapus cookie.

@@ -9,10 +9,11 @@ Folder ini mencatat keputusan arsitektur penting. Format mengikuti templat ringa
 | [ADR-0002](./ADR-0002-flatten-monorepo.md) | Ratakan gitlink aplikasi menjadi folder biasa dalam satu repo | Proposed | 2026-12-18 |
 | [ADR-0003](./ADR-0003-bff-cookie-auth.md) | Autentikasi Sanctum melalui BFF Next.js dengan cookie HttpOnly | Proposed | 2026-12-18 |
 | [ADR-0004](./ADR-0004-budget-lifecycle-and-monitoring.md) | Siklus hidup periode anggaran, alokasi, rekomendasi, dan pemantauan | Proposed | 2026-12-19 |
+| [ADR-0005](./ADR-0005-ai-budget-recommendations.md) | Rekomendasi anggaran berbasis AI dengan validasi server dan fallback deterministik | Proposed | 2026-12-19 |
 
 [ADR-0001-template.md](./ADR-0001-template.md) adalah templat kosong, bukan keputusan.
 
-Catatan: keputusan ADR-0002, ADR-0003, dan ADR-0004 sudah diterapkan di source code, tetapi statusnya tetap `Proposed` karena persetujuan formal maintainer belum tercatat (lihat kebijakan di bawah).
+Catatan: keputusan ADR-0002, ADR-0003, ADR-0004, dan ADR-0005 sudah diterapkan di source code, tetapi statusnya tetap `Proposed` karena persetujuan formal maintainer belum tercatat (lihat kebijakan di bawah). Butir 5 ADR-0004 (rekomendasi deterministik tanpa AI) diamendemen oleh ADR-0005.
 
 ## Kebijakan
 

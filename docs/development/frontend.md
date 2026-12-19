@@ -85,7 +85,8 @@ Aturan visual utama ada di `app/globals.css` dan wajib dipakai konsisten di semu
 - State filter transaksi disimpan di URL (`lib/finance/transaction-query.ts`); jangan menduplikasi state filter di React yang bisa desync. Hindari `setState` di dalam effect (aturan ESLint React 19 `react-hooks/set-state-in-effect`); gunakan remount via `key`.
 - Logika murni (format, validasi, query URL, payload, validasi/format anggaran) diletakkan di `lib/finance/*` tanpa impor alias `@/` atau Next agar dapat diuji Node test runner. `lib/finance/budget.ts` sengaja self-contained (tanpa impor lintas modul) untuk alasan yang sama.
 - Status, peringatan, dan batas belanja harian anggaran adalah **server-authoritative** — jangan menghitung ulang status atau nominal di klien; tampilkan nilai dari `/summary`.
-- Rekomendasi anggaran tidak boleh disimpan otomatis; pengguna harus meninjau/mengedit dan menerapkan sendiri lewat endpoint alokasi.
+- Rekomendasi anggaran tidak boleh disimpan otomatis; pengguna harus meninjau/mengedit dan menerapkan sendiri lewat endpoint alokasi. Sumber data dapat berupa `ai` (dengan `summary` analisis AI) atau fallback `historical|estimate` (`summary: null`).
+- Konteks ke provider AI dibangun **hanya di backend Laravel** dari data agregat; frontend tidak pernah memanggil provider AI atau mengetahui kredensial `AI_*`.
 - `cacheComponents` + `partialPrefetching` aktif di `next.config.ts`: pemakaian `cookies()` atau fetch dinamis di Server Component harus berada di dalam `<Suspense>` (lihat halaman dashboard/keuangan).
 - Next.js 16 memakai `proxy.ts` (bukan `middleware.ts`).
 

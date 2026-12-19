@@ -22,10 +22,10 @@ Roadmap ini menyusun rencana fitur berdasarkan visi awal terhadap kesenjangan de
 - [x] Migration & model `BudgetPeriod`, `Budget`, `BudgetRevision` dengan nominal `DECIMAL(15,2)`, unique `(budget_period_id, category_id)`, aturan hapus yang eksplisit, dan helper uang integer sen (`App\Support\Money`).
 - [x] Periode anggaran fleksibel (`draft`/`active`/`completed`, `initial_amount`, rentang tanggal tanpa tumpang tindih per pengguna, hanya satu periode aktif) + endpoint CRUD, setujui, aktifkan, selesaikan.
 - [x] Alokasi manual per kategori pengeluaran dengan batas total ≤ dana awal, validasi `1–100` untuk ambang peringatan, pembatalan persetujuan saat draf diubah, serta riwayat revisi setelah periode aktif.
-- [x] Rekomendasi anggaran deterministik (tanpa AI, tidak otomatis disimpan) berbasis hingga tiga periode selesai sebelumnya/estimasi, bobot prioritas ×2, alokasi proporsional pembulatan largest-remainder.
+- [x] Rekomendasi anggaran berbasis AI (provider OpenAI-compatible, konteks agregat, validasi server & penskalaan total ≤ dana awal) dengan fallback deterministik (tidak otomatis disimpan) berbasis hingga tiga periode selesai sebelumnya/estimasi, bobot prioritas ×2, alokasi proporsional pembulatan largest-remainder.
 - [x] Ringkasan & pemantauan server-side: sisa dana, dana belum dialokasikan, batas belanja harian (`remaining_days`, `daily_spending_limit`, status `available|deficit|no_funds|period_ended`), status kategori `safe|near_limit|exceeded|unallocated`, peringatan.
 - [x] BFF `/api/budget-periods/**` (10 route handler) + halaman `/budget-periods`, `/budget-periods/[id]`, `/budget-periods/[id]/monitor` bergaya Neo-Brutalism + panel anggaran aktif di `/dashboard`.
-- [x] Test backend (total 100 test, 929 assertion) dan frontend (total 54 test) + dokumentasi OpenAPI/arsitektur/skema/ADR disinkronkan.
+- [x] Test backend (total 104 test, 968 assertion) dan frontend (total 54 test) + dokumentasi OpenAPI/arsitektur/skema/ADR disinkronkan.
 
 ## Fase 4 — Dashboard Pelaporan & Kesiapan Produksi (Belum Dimulai)
 

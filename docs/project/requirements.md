@@ -12,7 +12,7 @@ Dokumen ini memisahkan kebutuhan produk (visi awal) dari implementasi aktual. Ko
 | FR-04 | Dashboard: saldo & visualisasi keuangan | **Sebagian** — `/dashboard` menampilkan profil, pintasan, dan ringkasan periode anggaran aktif nyata (sisa dana, batas harian, pengeluaran aktual, peringatan); total saldo lintas periode dan grafik tren bulanan **belum diimplementasikan** |
 | FR-05 | Isolasi data: pengguna hanya mengakses datanya sendiri | **Terimplementasi** untuk kategori, transaksi, dan anggaran — semua query lewat `$request->user()`, resource asing `404 NOT_FOUND`; diuji di test isolasi |
 | FR-06 | Profil pengguna | **Terimplementasi (dasar)** — `/profile` read-only dari `/api/user`; ubah profil/ganti kata sandi belum ada |
-| FR-07 | Periode uang saku & anggaran per kategori | **Terimplementasi (Fase 3)** — `budget_periods`, `budgets`, `budget_revisions`; periode fleksibel, alokasi manual, rekomendasi deterministik, persetujuan/aktivasi, riwayat revisi, ringkasan harian, BFF & halaman terkait |
+| FR-07 | Periode uang saku & anggaran per kategori | **Terimplementasi (Fase 3)** — `budget_periods`, `budgets`, `budget_revisions`; periode fleksibel, alokasi manual, rekomendasi berbasis AI dengan fallback deterministik, persetujuan/aktivasi, riwayat revisi, ringkasan harian, BFF & halaman terkait |
 | FR-08 | Sisa aman belanja per hari | **Terimplementasi (Fase 3)** — `GET /api/budget-periods/{id}/summary` menghitung `daily_spending_limit` per sen + status `available|deficit|no_funds|period_ended`; ditampilkan di halaman pemantauan dan panel dashboard |
 | FR-09 | Ekspor laporan (CSV/PDF) | **Belum diimplementasikan** |
 
@@ -29,4 +29,4 @@ Dokumen ini memisahkan kebutuhan produk (visi awal) dari implementasi aktual. Ko
 
 ## Permasalahan yang Diselesaikan
 
-Individu kesulitan melacak transaksi, mengkategorikan arus keuangan, merencanakan batas pengeluaran per periode, dan memantau realisasi agar tidak menghabiskan uang terlalu cepat. Fase 1–3 menyelesaikan pencatatan transaksi, pengelolaan kategori, perencanaan anggaran per periode, rekomendasi deterministik, serta pemantauan sisa dana dan batas belanja harian. Visualisasi tren bulanan dan ekspor laporan menjadi rencana lanjutan.
+Individu kesulitan melacak transaksi, mengkategorikan arus keuangan, merencanakan batas pengeluaran per periode, dan memantau realisasi agar tidak menghabiskan uang terlalu cepat. Fase 1–3 menyelesaikan pencatatan transaksi, pengelolaan kategori, perencanaan anggaran per periode, rekomendasi berbasis AI dengan fallback deterministik, serta pemantauan sisa dana dan batas belanja harian. Visualisasi tren bulanan dan ekspor laporan menjadi rencana lanjutan.

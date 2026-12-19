@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Personal Finance Management API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     REST API Personal Finance Management (backend Laravel dalam monorepo web-finance).
 
@@ -10,10 +10,10 @@ info:
     (register, login, logout, profil pengguna). Fase 2 menambahkan CRUD kategori
     (`/api/categories`) dan transaksi (`/api/transactions`) dengan isolasi data
     per pengguna. Fase 3 menambahkan periode anggaran (`/api/budget-periods`),
-    alokasi per kategori (`/budgets`), rekomendasi deterministik
-    (`/recommendations`), persetujuan/aktivasi/penyelesaian, ringkasan
-    pemantauan (`/summary`), dan riwayat revisi (`/revisions`). Grafik tren
-    dashboard dan ekspor laporan belum diimplementasikan dan tidak tercantum.
+    alokasi per kategori (`/budgets`), rekomendasi anggaran berbasis AI dengan
+    fallback deterministik (`/recommendations`), persetujuan/aktivasi/penyelesaian,
+    ringkasan pemantauan (`/summary`), dan riwayat revisi (`/revisions`). Grafik
+    tren dashboard dan ekspor laporan belum diimplementasikan dan tidak tercantum.
 
     Aplikasi web memakai route handler Next.js (`/api/auth/*`,
     `/api/categories/*`, `/api/transactions/*`, `/api/budget-periods/*`) sebagai
@@ -1191,15 +1191,22 @@ paths:
     post:
       tags:
         - Budgets
-      summary: Hitung rekomendasi alokasi deterministik
+      summary: Hitung rekomendasi alokasi anggaran (AI dengan fallback deterministik)
       description: |
-        Khusus periode `draft` (`PERIOD_NOT_DRAFT`). Menghitung alokasi
-        proporsional dari dana awal untuk kategori pengeluaran terpilih tanpa
-        AI/LLM dan **tidak menyimpan** alokasi apa pun. Bila tersedia transaksi
-        pada hingga 3 periode selesai sebelumnya yang berakhir sebelum periode
-        mulai, bobot memakai rata-rata pengeluaran historis; selain itu fallback
-        estimasi setara. Kategori prioritas mendapat bobot dua kali lipat.
-        `priority_category_ids` harus bagian dari `category_ids`.
+        Khusus periode `draft` (`PERIOD_NOT_DRAFT`) dan **tidak menyimpan**
+        alokasi apa pun. Bila `AI_RECOMMENDATIONS_ENABLED=true` serta
+        `AI_API_KEY`, `AI_BASE_URL`, dan `AI_MODEL` terkonfigurasi, server
+        mengirim konteks agregat (dana awal, tanggal periode, kategori terpilih,
+        prioritas, total/rata-rata historis) ke provider OpenAI-compatible dan
+        memakai `summary` serta nominal perhitungan AI setelah validasi ketat
+        server (`data_source: ai`). Bila total AI melebihi dana awal, nominal
+        diskalakan proporsional dengan integer sen. Bila AI nonaktif, gagal,
+        atau mengembalikan respons tidak valid, server memakai fallback
+        deterministik: hingga 3 periode selesai sebelumnya yang berakhir sebelum
+        periode mulai (rata-rata pengeluaran historis) atau estimasi setara;
+        kategori prioritas mendapat bobot dua kali lipat (`data_source:
+        historical|estimate`, `summary: null`). `priority_category_ids` harus
+        bagian dari `category_ids`.
       operationId: recommendBudgetAllocation
       security:
         - bearerAuth: []
@@ -2016,7 +2023,7 @@ components:
           type: array
           maxItems: 100
           uniqueItems: true
-          description: Subset dari category_ids yang mendapat bobot prioritas dua kali lipat.
+          description: Subset dari category_ids yang mendapat pertimbangan prioritas lebih tinggi.
           items:
             type: integer
             minimum: 1
@@ -2049,12 +2056,12 @@ components:
           example: true
         data_source:
           type: string
-          enum: [historical, estimate]
-          example: estimate
+          enum: [ai, historical, estimate]
+          example: ai
         confidence:
           type: string
-          enum: [medium, low]
-          example: low
+          enum: [high, medium, low]
+          example: high
     BudgetRecommendation:
       type: object
       additionalProperties: false
@@ -2065,6 +2072,7 @@ components:
         - unallocated_amount
         - data_source
         - history_period_count
+        - summary
         - categories
       properties:
         budget_period_id:
@@ -2081,13 +2089,17 @@ components:
           example: '0.00'
         data_source:
           type: string
-          enum: [historical, estimate]
-          example: estimate
+          enum: [ai, historical, estimate]
+          example: ai
         history_period_count:
           type: integer
           minimum: 0
           maximum: 3
           example: 0
+        summary:
+          type: [string, 'null']
+          description: Ringkasan analisis dari AI; `null` saat memakai fallback deterministik.
+          example: AI memprioritaskan kategori makan dan menyisakan dana untuk kategori lain.
         categories:
           type: array
           items:

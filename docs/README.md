@@ -9,7 +9,7 @@ FASE 1 (AUTENTIKASI), FASE 2 (KATEGORI + TRANSAKSI), DAN FASE 3 (PERIODE ANGGARA
 </p>
 
 <p style="margin-top: 1rem; font-size: 0.9rem;">
-Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber kebenaran status implementasi. Fase 1 (autentikasi), Fase 2 (kategori + transaksi), dan Fase 3 (periode anggaran, alokasi manual, rekomendasi deterministik, persetujuan/aktivasi, riwayat revisi, ringkasan/pemantauan harian, panel anggaran aktif di dashboard) sudah terimplementasi. Grafik tren bulanan, ekspor laporan, dan fitur operasional produksi masih rencana.
+Lihat [project/status.md](./project/status.md) sebagai satu-satunya sumber kebenaran status implementasi. Fase 1 (autentikasi), Fase 2 (kategori + transaksi), dan Fase 3 (periode anggaran, alokasi manual, rekomendasi berbasis AI dengan fallback deterministik, persetujuan/aktivasi, riwayat revisi, ringkasan/pemantauan harian, panel anggaran aktif di dashboard) sudah terimplementasi. Grafik tren bulanan, ekspor laporan, dan fitur operasional produksi masih rencana.
 </p>
 
 </div>

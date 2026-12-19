@@ -110,7 +110,7 @@ Respons daftar (`GET /api/categories`, `GET /api/transactions`, `GET /api/budget
 - Hapus kategori yang masih memiliki transaksi atau alokasi anggaran → `422` dengan `code: CATEGORY_IN_USE` dan `errors.category`.
 - Periode anggaran: `name` string 2–100 setelah trim, `start_date`/`end_date` format `Y-m-d` dan `end_date >= start_date`, `initial_amount` string non-negatif regex `^\d{1,13}(\.\d{1,2})?$`; tanggal inklusif tidak boleh tumpang tindih antar-periode pengguna; `status` dari body diabaikan saat create (`draft`); list filter `status` enum dan `sort_by`/`sort_direction` enum.
 - Alokasi anggaran: `category_id` kategori pengeluaran milik pengguna (integer); `planned_amount` regex `^\d{1,13}(\.\d{1,2})?$`; `alert_threshold` opsional regex `^\d{1,3}(\.\d{1,2})?$` dengan rentang 1–100 (default `80.00` saat create; `PUT` minimal salah satu field dan yang tidak dikirim mempertahankan nilai lama); total alokasi ≤ `initial_amount`; unique per periode+kategori.
-- Rekomendasi: `category_ids` array 1–100 integer unik kategori pengeluaran milik pengguna; `priority_category_ids` array opsional ≤100 unik dan harus subset `category_ids`; hanya periode draf; hasil deterministik dan tidak disimpan.
+- Rekomendasi: `category_ids` array 1–100 integer unik kategori pengeluaran milik pengguna; `priority_category_ids` array opsional ≤100 unik dan harus subset `category_ids`; hanya periode draf; memakai AI (OpenAI-compatible) dengan validasi server dan fallback deterministik; tidak disimpan otomatis.
 - Aksi periode: `approve` butuh minimal satu alokasi; `activate` butuh `approved_at` dan tidak ada periode aktif lain; `complete` hanya untuk periode aktif. Semua perubahan status memakai transaksi database + `lockForUpdate()`.
 
 ### Route BFF Next.js
