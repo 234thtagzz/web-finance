@@ -23,13 +23,14 @@ Roadmap ini menyusun rencana fitur berdasarkan visi awal terhadap kesenjangan de
 - [x] Periode anggaran fleksibel (`draft`/`active`/`completed`, `initial_amount`, rentang tanggal tanpa tumpang tindih per pengguna, hanya satu periode aktif) + endpoint CRUD, setujui, aktifkan, selesaikan.
 - [x] Alokasi manual per kategori pengeluaran dengan batas total ≤ dana awal, validasi `1–100` untuk ambang peringatan, pembatalan persetujuan saat draf diubah, serta riwayat revisi setelah periode aktif.
 - [x] Rekomendasi anggaran berbasis AI (provider OpenAI-compatible, konteks agregat, validasi server & penskalaan total ≤ dana awal) dengan fallback deterministik (tidak otomatis disimpan) berbasis hingga tiga periode selesai sebelumnya/estimasi, bobot prioritas ×2, alokasi proporsional pembulatan largest-remainder.
-- [x] Ringkasan & pemantauan server-side: sisa dana, dana belum dialokasikan, batas belanja harian (`remaining_days`, `daily_spending_limit`, status `available|deficit|no_funds|period_ended`), status kategori `safe|near_limit|exceeded|unallocated`, peringatan.
+- [x] Ringkasan & pemantauan server-side: sisa dana, dana belum dialokasikan, batas belanja harian (`remaining_days`, `daily_spending_limit`, status `available|deficit|no_funds|period_ended`), status kategori `safe|near_limit|exceeded|unallocated`, peringatan, seri `daily_spending[]` (harian & kumulatif).
 - [x] BFF `/api/budget-periods/**` (10 route handler) + halaman `/budget-periods`, `/budget-periods/[id]`, `/budget-periods/[id]/monitor` bergaya Neo-Brutalism + panel anggaran aktif di `/dashboard`.
-- [x] Test backend (total 104 test, 968 assertion) dan frontend (total 54 test) + dokumentasi OpenAPI/arsitektur/skema/ADR disinkronkan.
+- [x] Grafik pemantauan Recharts di `/budget-periods/[id]/monitor`: donut alokasi dana (rencana per kategori + belum dialokasikan), rencana vs aktual per kategori, tren pengeluaran harian/kumulatif, utilisasi kategori dengan status server; state loading/empty/error, legenda & tooltip, tabel data, animasi dinonaktifkan.
+- [x] Test backend (total 108 test, 1044 assertion) dan frontend (total 64 test) + dokumentasi OpenAPI 0.5.0/arsitektur/skema/ADR disinkronkan.
 
 ## Fase 4 — Dashboard Pelaporan & Kesiapan Produksi (Belum Dimulai)
 
-- Endpoint ringkasan saldo total & grafik tren bulanan lintas periode memakai `recharts` (sudah terpasang tetapi belum dipakai).
+- Endpoint ringkasan saldo total & grafik tren bulanan lintas periode di dashboard memakai `recharts` (sudah dipakai untuk grafik pemantauan per periode di halaman monitor).
 - Ekspor laporan (CSV/PDF) bila masih diinginkan produk.
 - `APP_DEBUG=false`, HTTPS + cookie `Secure`, `FRONTEND_URL`/`API_BASE_URL` production, trusted proxy, backup terjadwal, logging & monitoring dasar.
 - Verifikasi email, reset kata sandi, dan manajemen sesi perangkat.

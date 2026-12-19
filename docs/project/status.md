@@ -1,6 +1,6 @@
 # Status Proyek
 
-Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspeksi source code (manifest, route, model, migration, direktori `app/` dan `finance-frontend/`). Terakhir diverifikasi: 19 Desember 2026.
+Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspeksi source code (manifest, route, model, migration, direktori `app/` dan `finance-frontend/`). Terakhir diverifikasi: 20 Desember 2026 (test backend 108 test/1044 assertion, test frontend 64 test).
 
 ## Ringkasan
 
@@ -11,8 +11,8 @@ Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspek
 | Kategori (Fase 2) | **Terimplementasi** — model/migration/CRUD API + isolasi pengguna + BFF + halaman `/categories` |
 | Transaksi (Fase 2) | **Terimplementasi** — model/migration/CRUD API + filter/urut/paginasi + isolasi pengguna + BFF + halaman `/transactions` |
 | Profil | **Terimplementasi** — halaman `/profile` read-only dari `/api/user` |
-| Anggaran (Fase 3) | **Terimplementasi** — periode anggaran (`draft`/`active`/`completed`), alokasi manual per kategori, rekomendasi berbasis AI dengan validasi server dan fallback deterministik, persetujuan/aktivasi, riwayat revisi, ringkasan & pemantauan harian, BFF, halaman `/budget-periods`, `/budget-periods/[id]`, `/budget-periods/[id]/monitor` |
-| Dashboard | **Kerangka terproteksi + panel anggaran aktif nyata**; ringkasan saldo/grafik tren bulanan dan ekspor laporan **belum ada** |
+| Anggaran (Fase 3) | **Terimplementasi** — periode anggaran (`draft`/`active`/`completed`), alokasi manual per kategori, rekomendasi berbasis AI dengan validasi server dan fallback deterministik, persetujuan/aktivasi, riwayat revisi, ringkasan & pemantauan harian, grafik pemantauan Recharts (alokasi, rencana vs aktual, tren pengeluaran, utilisasi), BFF, halaman `/budget-periods`, `/budget-periods/[id]`, `/budget-periods/[id]/monitor` |
+| Dashboard | **Kerangka terproteksi + panel anggaran aktif nyata**; ringkasan saldo/grafik tren bulanan lintas periode dan ekspor laporan **belum ada** |
 
 ## Detail per Area
 
@@ -29,7 +29,7 @@ Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspek
 | Halaman `/transactions` | Ada — filter tersinkron URL, daftar, paginasi, dialog tambah/ubah, konfirmasi hapus | `app/transactions/page.tsx`, `components/transactions/{transactions-view,transaction-filters,transaction-list,transaction-form-dialog}.tsx`, `lib/finance/transaction-query.ts` |
 | Halaman `/budget-periods` | Ada — daftar periode, ringkasan status, filter status, dialog buat/ubah (draf), konfirmasi hapus | `app/budget-periods/page.tsx`, `components/budget-periods/{budget-periods-view,budget-period-form-dialog,status-chips}.tsx` |
 | Halaman `/budget-periods/[id]` | Ada — detail periode, aksi setujui/aktifkan/selesaikan/hapus, daftar & dialog alokasi, dialog rekomendasi (pilih kategori/prioritas, ringkasan analisis AI, alasan/sumber/keyakinan, jumlah dapat diedit, terapkan ke anggaran), riwayat revisi | `app/budget-periods/[id]/page.tsx`, `components/budget-periods/{budget-period-detail-view,budget-allocation-form-dialog,budget-recommendation-dialog}.tsx` |
-| Halaman `/budget-periods/[id]/monitor` | Ada — kartu sisa dana, batas belanja harian, pengeluaran aktual, dana belum dialokasikan, rincian dana, panduan harian, daftar peringatan, realisasi per kategori + progress bar | `app/budget-periods/[id]/monitor/page.tsx`, `components/budget-periods/budget-monitor-view.tsx` |
+| Halaman `/budget-periods/[id]/monitor` | Ada — kartu sisa dana, batas belanja harian, pengeluaran aktual, dana belum dialokasikan, rincian dana, 4 grafik Recharts (donut alokasi dana, rencana vs aktual, tren pengeluaran harian/kumulatif, utilisasi + status server) dengan state loading/empty, legenda, tooltip, tabel data, panduan harian, daftar peringatan, realisasi per kategori + progress bar | `app/budget-periods/[id]/monitor/page.tsx`, `components/budget-periods/budget-monitor-view.tsx`, `components/budget-periods/charts/*`, `lib/finance/budget-charts.ts` |
 | Halaman `/profile` | Ada — read-only dari sesi server | `app/profile/page.tsx`, `components/profile/profile-view.tsx` |
 | Shell & navigasi bersama | Ada — `AppShell`, `AppNav` (Dashboard, Transaksi, Kategori, Anggaran, Profil), `ProtectedContent` | `components/layout/{app-shell,app-nav,protected-content}.tsx` |
 | BFF auth | Ada | `app/api/auth/{login,register,me,logout}/route.ts`, `lib/auth/*` |
@@ -37,8 +37,8 @@ Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspek
 | BFF anggaran | Ada — 10 berkas route handler `/api/budget-periods/**` (CRUD periode, approve/activate/complete, budgets CRUD, recommendations, summary, revisions); aksi `POST` tanpa body boleh kosong; ID divalidasi angka positif | `app/api/budget-periods/**`, `lib/api/finance-proxy.ts`, `lib/api/request.ts` |
 | Integrasi API | Ada — Axios same-origin untuk BFF, fetch server untuk Laravel (`API_BASE_URL`) | `lib/api/{client,auth,server,request,budget-periods,categories,transactions}.ts`, hooks `use-{active-budget-summary,budget-period,budget-periods,budget-summary,categories,transactions}.ts`, `types/{auth,finance}.ts` |
 | `axios`, `lucide-react` | Terpakai | `lib/api/*`, `components/**` |
-| `recharts` | Terpasang, belum dipakai | `package.json`; nol impor |
-| Test frontend | Ada — **54 test** (Node built-in test runner, tanpa dependensi baru) | `tests/*.test.mjs` (8 berkas; `budget-domain.test.mjs` mencakup validasi periode/alokasi, format uang, helper status/alokasi, dan parser body opsional BFF) |
+| `recharts` ^3.11.3 | Terpakai — 4 komponen grafik pemantauan (`BudgetAllocationChart`, `BudgetPlannedVsActualChart`, `BudgetSpendingTrendChart`, `BudgetUtilizationChart`); dashboard tetap tanpa grafik | `components/budget-periods/charts/*` |
+| Test frontend | Ada — **64 test** (Node built-in test runner, tanpa dependensi baru) | `tests/*.test.mjs` (9 berkas; `budget-domain.test.mjs` dan `budget-charts.test.mjs` mencakup validasi/format/helper anggaran serta transformasi data grafik) |
 | Skrip | `dev`, `build`, `start`, `lint`, `typecheck`, `test` | `package.json` |
 
 ### Backend (`finance-backend/`)
@@ -55,7 +55,7 @@ Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspek
 | Periode anggaran | Ada — `GET/POST /api/budget-periods`, `GET/PUT/DELETE /api/budget-periods/{id}`, `POST /api/budget-periods/{id}/{approve,activate,complete}`; rentang tanggal tidak tumpang tindih per pengguna; edit/hapus hanya draf; hapus draf ditolak bila ada transaksi dalam rentang; hanya satu periode aktif; aktivasi butuh persetujuan; minimal satu alokasi untuk approve; total alokasi ≤ dana awal | `BudgetPeriodController`, `BudgetPeriodService`, `BudgetPeriod`, `Requests/BudgetPeriod/*`, migration `budget_periods` |
 | Alokasi anggaran | Ada — `GET/POST /api/budget-periods/{id}/budgets`, `PUT/DELETE /api/budget-periods/{id}/budgets/{budgetId}`; hanya kategori pengeluaran milik sendiri; unik per periode+kategori; batas total ≤ dana awal; periode selesai read-only; perubahan pada draf membatalkan `approved_at`; perubahan pada periode aktif mencatat `budget_revisions` | `BudgetController`, `BudgetAllocationService`, `Budget`, `Requests/Budget/*`, migration `budgets` |
 | Rekomendasi anggaran | Ada — `POST /api/budget-periods/{id}/recommendations` (khusus draf); memakai provider AI OpenAI-compatible (`AI_RECOMMENDATIONS_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT`) dengan konteks agregat dan validasi server (ID/nominal/confidence, total diskalakan proporsional bila melebihi dana awal); fallback deterministik bila AI nonaktif/gagal/tidak valid (prioritas ×2, riwayat hingga 3 periode selesai sebelum periode mulai atau estimasi); tidak pernah menyimpan anggaran otomatis; respons memuat `summary` dan `data_source` `ai|historical|estimate` | `BudgetRecommendationController`, `BudgetRecommendationService`, `BudgetRecommendationAiClient`, `RecommendationRequest` |
-| Pemantauan anggaran | Ada — `GET /api/budget-periods/{id}/summary`; menghitung pendapatan/pengeluaran aktual dari transaksi pengguna ber-tanggal dalam rentang periode (inklusif), dana tersedia = dana awal + pemasukan aktual, sisa dana, dana belum dialokasikan, sisa rencana belum terpakai, utilisasi, batas belanja harian (pembagian rata dibulatkan ke bawah per sen), status harian `available|deficit|no_funds|period_ended`, status kategori `safe|near_limit|exceeded|unallocated`, peringatan; `remaining_days=0` bila hari ini melewati tanggal selesai | `BudgetSummaryController`, `BudgetMonitoringService`, `Money` |
+| Pemantauan anggaran | Ada — `GET /api/budget-periods/{id}/summary`; menghitung pendapatan/pengeluaran aktual dari transaksi pengguna ber-tanggal dalam rentang periode (inklusif), dana tersedia = dana awal + pemasukan aktual, sisa dana, dana belum dialokasikan, sisa rencana belum terpakai, utilisasi, batas belanja harian (pembagian rata dibulatkan ke bawah per sen), status harian `available|deficit|no_funds|period_ended`, status kategori `safe|near_limit|exceeded|unallocated`, peringatan, seri `daily_spending[]` harian/kumulatif (hanya transaksi pengeluaran, satu entri per tanggal periode); `remaining_days=0` bila hari ini melewati tanggal selesai | `BudgetSummaryController`, `BudgetMonitoringService`, `Money` |
 | Riwayat revisi | Ada — `GET /api/budget-periods/{id}/revisions` (paginasi 20); mencatat create/update/delete alokasi pada periode aktif lengkap dengan jumlah/ambang sebelum-sesudah, aktor, dan snapshot nama kategori | `BudgetRevisionController`, `BudgetRevision`, `BudgetRevisionResource`, migration `budget_revisions` |
 | Aturan domain & uang | Ada — `Money` berbasis integer sen (string desimal aman, normalisasi 2 desimal, alokasi proporsional largest-remainder), exception `BudgetRuleViolation` dirender JSON `{message, code, errors?}`; kode aturan `PERIOD_*`, `ALLOCATION_LIMIT_EXCEEDED`, `CATEGORY_NOT_FOUND/ELIGIBLE`, `DUPLICATE_BUDGET_CATEGORY`, `ACTIVE_PERIOD_EXISTS`, `PERIOD_ALREADY_ACTIVE/APPROVED`, `PERIOD_HAS_NO_BUDGETS`, `PERIOD_OVERLAP` | `app/Support/Money.php`, `app/Exceptions/BudgetRuleViolation.php`, `app/Services/Budget/*` |
 | Isolasi data pengguna | Ada — semua query lewat relasi `$request->user()`; resource asing → `404 NOT_FOUND` generik; `user_id` tidak pernah diambil dari body | `CategoryController`, `TransactionController`, controller anggaran, Form Request |
@@ -65,7 +65,7 @@ Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspek
 | CORS | Ada — origin tunggal `FRONTEND_URL`, Bearer-only | `config/cors.php` |
 | `GET /` web & health `/up` | Ada | `routes/web.php`, `bootstrap/app.php` |
 | Model | Ada + factory — `User`, `Category`, `Transaction`, `BudgetPeriod` (state `active()`/`completed()`), `Budget`, `BudgetRevision` | `app/Models/*.php`, `database/factories/*Factory.php` |
-| Test backend | Ada — **104 test, 968 assertion** | `tests/Feature/Auth/*`, `tests/Feature/Category/*`, `tests/Feature/Transaction/*`, `tests/Feature/BudgetPeriod/BudgetPeriodTest.php`, `tests/Feature/Budget/{BudgetAllocationTest,BudgetRecommendationTest,BudgetMonitoringTest}.php`, contoh bawaan |
+| Test backend | Ada — **108 test, 1044 assertion** | `tests/Feature/Auth/*`, `tests/Feature/Category/*`, `tests/Feature/Transaction/*`, `tests/Feature/BudgetPeriod/BudgetPeriodTest.php`, `tests/Feature/Budget/{BudgetAllocationTest,BudgetRecommendationTest,BudgetMonitoringTest}.php`, contoh bawaan |
 
 ### Database & API
 
@@ -75,12 +75,12 @@ Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspek
 | Tabel `budget_periods` | Ada — `user_id` cascade, nama 100, `start_date`/`end_date`, `initial_amount` DECIMAL(15,2), status enum `draft|active|completed`, timestamp `approved_at`/`activated_at`/`completed_at`, index `(user_id,status)` & `(user_id,start_date,end_date)` | `2026_12_19_000003_create_budget_periods_table.php` |
 | Tabel `budgets` | Ada — `budget_period_id` cascade, `category_id` restrict, `planned_amount` DECIMAL(15,2), `alert_threshold` DECIMAL(5,2) default 80, unique `(budget_period_id, category_id)` | `2026_12_19_000004_create_budgets_table.php` |
 | Tabel `budget_revisions` | Ada — `budget_period_id` cascade, `budget_id` nullable nullOnDelete, `user_id` cascade, `category_id` nullable nullOnDelete, snapshot `category_name`, `action`, nominal/ambang sebelum-sesudah nullable, index `(budget_period_id, created_at)` | `2026_12_19_000005_create_budget_revisions_table.php` |
-| OpenAPI 3.1 | Ada — seluruh **29 operasi** endpoint aktual (4 auth/user + 5 kategori + 5 transaksi + 15 anggaran) | `docs/api/openapi.yaml` (versi 0.4.0) |
+| OpenAPI 3.1 | Ada — seluruh **29 operasi** endpoint aktual (4 auth/user + 5 kategori + 5 transaksi + 15 anggaran), termasuk `daily_spending` pada `BudgetSummary` | `docs/api/openapi.yaml` (versi 0.5.0) |
 | `.env` backend, `.env.local` frontend | Ada di lokal (nilai tidak didokumentasikan) | ter-ignore; kunci `DB_*`, `FRONTEND_URL`, `SANCTUM_EXPIRATION`, `API_BASE_URL`, `AI_*` |
 
 ## Yang Belum Ada / Keterbatasan Diketahui
 
-- Ringkasan saldo total, grafik tren bulanan (Recharts belum dipakai), laporan agregat lintas periode, dan ekspor CSV/PDF belum ada.
+- Ringkasan saldo total, grafik tren bulanan lintas periode di dashboard, laporan agregat lintas periode, dan ekspor CSV/PDF belum ada. Grafik Recharts sudah dipakai untuk pemantauan per periode di `/budget-periods/[id]/monitor`.
 - Verifikasi email dan reset kata sandi belum ada.
 - Logout hanya mencabut token aktif; belum ada manajemen sesi perangkat maupun rotasi token.
 - Belum ada konfigurasi deployment/CI (Dockerfile, GitHub Actions) dan pengujian browser otomatis (Playwright/Cypress); verifikasi E2E dilakukan manual lewat HTTP/skrip.
@@ -99,5 +99,5 @@ Satu-satunya sumber kebenaran status implementasi. Diperbarui berdasarkan inspek
 | Tidak ada kategori/transaksi | Kategori dan transaksi CRUD terimplementasi dengan isolasi pengguna |
 | Tidak ada periode/anggaran | `budget_periods`, `budgets`, `budget_revisions` + rekomendasi + pemantauan + revisi terimplementasi |
 | Frontend hanya landing | 11 halaman route (`/login`, `/register`, `/dashboard`, `/categories`, `/transactions`, `/profile`, `/budget-periods`, `/budget-periods/[id]`, `/budget-periods/[id]/monitor` + root & not-found) dengan desain Neo-Brutalism |
-| Tidak ada test frontend | 54 test frontend (Node built-in test runner) |
+| Tidak ada test frontend | 64 test frontend (Node built-in test runner) |
 | Tabel rencana `periods`/`budgets` | Diimplementasikan dengan nama `budget_periods`, `budgets`, `budget_revisions` |

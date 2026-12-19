@@ -15,6 +15,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { CategoryStatusChip, DailyStatusChip, PeriodStatusChip } from "@/components/budget-periods/status-chips";
+import { BudgetAllocationChart } from "@/components/budget-periods/charts/budget-allocation-chart";
+import { BudgetPlannedVsActualChart } from "@/components/budget-periods/charts/budget-planned-vs-actual-chart";
+import { BudgetSpendingTrendChart } from "@/components/budget-periods/charts/budget-spending-trend-chart";
+import { BudgetUtilizationChart } from "@/components/budget-periods/charts/budget-utilization-chart";
 import { useBudgetSummary } from "@/hooks/use-budget-summary";
 import {
   CATEGORY_STATUS_LABELS,
@@ -132,6 +136,10 @@ export function BudgetMonitorView({ periodId }: BudgetMonitorViewProps) {
           ))}
         </div>
         <div className="neo-card min-h-[260px] animate-pulse p-5" />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="neo-card min-h-[320px] animate-pulse bg-background p-5" />
+          <div className="neo-card min-h-[320px] animate-pulse bg-background p-5" />
+        </div>
       </div>
     );
   }
@@ -353,6 +361,34 @@ export function BudgetMonitorView({ periodId }: BudgetMonitorViewProps) {
             </span>
           </div>
         ))}
+      </section>
+
+      <section aria-labelledby="charts-heading" className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <span className="font-display text-xs font-bold uppercase tracking-[0.14em] text-muted">
+              Visualisasi
+            </span>
+            <h2
+              id="charts-heading"
+              className="font-display text-2xl font-bold tracking-tight"
+            >
+              Grafik pemantauan anggaran
+            </h2>
+          </div>
+          <span className="neo-chip bg-surface">Data server</span>
+        </div>
+
+        <div className="grid min-w-0 gap-5 lg:grid-cols-2">
+          <BudgetAllocationChart summary={summary} />
+          <BudgetPlannedVsActualChart summary={summary} />
+          <div className="min-w-0 lg:col-span-2">
+            <BudgetSpendingTrendChart summary={summary} />
+          </div>
+          <div className="min-w-0 lg:col-span-2">
+            <BudgetUtilizationChart summary={summary} />
+          </div>
+        </div>
       </section>
 
       <section

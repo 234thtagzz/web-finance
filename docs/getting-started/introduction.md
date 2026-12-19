@@ -22,9 +22,9 @@ Repository ini telah menyelesaikan **Fase 1 (Fondasi Autentikasi)**, **Fase 2 (I
 | Rekomendasi berbasis AI dengan validasi server dan fallback deterministik (tidak otomatis disimpan) & pemantauan server-side/batas belanja harian | `Services/Budget/BudgetRecommendationService.php`, `Services/Budget/BudgetRecommendationAiClient.php`, `Services/Budget/BudgetMonitoringService.php`, `Support/Money.php` |
 | 29 operasi API + 14 tabel dari 9 migration (9 tabel bawaan Laravel + `categories` + `transactions` + `budget_periods` + `budgets` + `budget_revisions`) | `routes/api.php`, `database/migrations/` |
 | Konfigurasi Sanctum, CORS & provider AI | `config/sanctum.php`, `config/cors.php`, `config/services.php` |
-| Test backend (**104 test, 968 assertion**) dan frontend (**54 test**) | `finance-backend/tests/**`, `finance-frontend/tests/*.test.mjs` |
+| Test backend (**108 test, 1044 assertion**) dan frontend (**64 test**) | `finance-backend/tests/**`, `finance-frontend/tests/*.test.mjs` |
 
-Yang **belum ada**: ringkasan saldo/agregasi lintas periode di dashboard, grafik tren bulanan (Recharts terpasang tetapi belum dipakai), ekspor laporan CSV/PDF, verifikasi email & reset kata sandi, manajemen sesi perangkat, serta ubah profil/ganti kata sandi. Spesifikasi produk lengkapnya ada di [requirements.md](../project/requirements.md); status terperinci di [status.md](../project/status.md).
+Yang **belum ada**: ringkasan saldo/agregasi lintas periode di dashboard, grafik tren bulanan lintas periode (Recharts sudah dipakai untuk grafik pemantauan anggaran di halaman monitor), ekspor laporan CSV/PDF, verifikasi email & reset kata sandi, manajemen sesi perangkat, serta ubah profil/ganti kata sandi. Spesifikasi produk lengkapnya ada di [requirements.md](../project/requirements.md); status terperinci di [status.md](../project/status.md).
 
 ## Cara Menggunakan Dokumentasi Ini
 

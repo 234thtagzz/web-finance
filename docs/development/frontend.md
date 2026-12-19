@@ -9,7 +9,7 @@
 | Styling | Tailwind CSS 4.3.3 (`@import "tailwindcss"`) + design tokens Neo-Brutalism | `app/globals.css`, `@tailwindcss/turbopack` di `next.config.ts` |
 | HTTP klien | Axios (`lib/api/client.ts`, same-origin BFF) | `package.json` |
 | Ikon | `lucide-react` | `components/**` |
-| Grafik | `recharts` terpasang, **belum dipakai** | `package.json` |
+| Grafik | `recharts` ^3.11.3 — grafik pemantauan di `/budget-periods/[id]/monitor` | `package.json`, `components/budget-periods/charts/*` |
 | Skrip | `dev`, `build`, `start`, `lint`, `typecheck`, `test` | `package.json` |
 
 ## Struktur Direktori Aktual
@@ -29,7 +29,7 @@ finance-frontend/
 │   │   ├── page.tsx            # Daftar periode, filter status, buat/ubah/hapus draf
 │   │   └── [id]/
 │   │       ├── page.tsx        # Detail periode: status, alokasi, rekomendasi, revisi
-│   │       └── monitor/page.tsx # Pemantauan: ringkasan, batas harian, kategori, peringatan
+│   │       └── monitor/page.tsx # Pemantauan: ringkasan, grafik Recharts, batas harian, kategori, peringatan
 │   └── api/
 │       ├── auth/{login,register,me,logout}/route.ts     # BFF auth
 │       ├── categories/route.ts, categories/[id]/route.ts
@@ -49,16 +49,19 @@ finance-frontend/
 │   ├── budget-periods/         # budget-periods-view, budget-period-form-dialog, status-chips,
 │   │                           # budget-period-detail-view, budget-allocation-form-dialog,
 │   │                           # budget-recommendation-dialog, budget-monitor-view
+│   │   └── charts/             # chart-card, chart-tooltip, chart-legend, chart-data-table,
+│   │                           # chart-empty-state, chart-theme, budget-{allocation,planned-vs-actual,
+│   │                           # spending-trend,utilization}-chart
 │   └── ui/                     # text-field, password-field, select-field, form-alert, feedback-banner, neo-dialog, confirm-dialog (tone danger/primary), loading-screen
 ├── hooks/                      # use-categories, use-transactions, use-budget-periods, use-budget-period, use-budget-summary, use-active-budget-summary
 ├── lib/
 │   ├── api/                    # client (Axios), auth, server (fetch Laravel), request, finance-proxy, categories, transactions, budget-periods
 │   ├── auth/                   # session, server, response, validation, cookie-options, origin, constants, bff
-│   ├── finance/                # format, validation, transaction-query, categories, payload, budget
+│   ├── finance/                # format, validation, transaction-query, categories, payload, budget, budget-charts
 │   └── utils/                  # errors, user
 ├── types/                      # auth.ts, finance.ts (termasuk tipe BudgetPeriod/Budget/BudgetSummary)
 ├── proxy.ts                    # Cek cookie optimistis untuk halaman terproteksi
-├── tests/                      # 8 berkas *.test.mjs (Node built-in test runner)
+├── tests/                      # 9 berkas *.test.mjs (Node built-in test runner)
 ├── next.config.ts              # cacheComponents, partialPrefetching, rule CSS Turbopack
 └── .env.example                # API_BASE_URL (server-side)
 ```
@@ -83,7 +86,7 @@ Aturan visual utama ada di `app/globals.css` dan wajib dipakai konsisten di semu
 - Axios bersama ada di `lib/api/client.ts` (`baseURL: "/api"`, `withCredentials: true`); interceptor `401` memancarkan event `auth:unauthorized`.
 - Sesi hanya dari `/api/auth/me`; jangan menyimpan token di `localStorage`/state JavaScript.
 - State filter transaksi disimpan di URL (`lib/finance/transaction-query.ts`); jangan menduplikasi state filter di React yang bisa desync. Hindari `setState` di dalam effect (aturan ESLint React 19 `react-hooks/set-state-in-effect`); gunakan remount via `key`.
-- Logika murni (format, validasi, query URL, payload, validasi/format anggaran) diletakkan di `lib/finance/*` tanpa impor alias `@/` atau Next agar dapat diuji Node test runner. `lib/finance/budget.ts` sengaja self-contained (tanpa impor lintas modul) untuk alasan yang sama.
+- Logika murni (format, validasi, query URL, payload, validasi/format anggaran, transformasi grafik) diletakkan di `lib/finance/*` tanpa impor alias `@/` atau Next agar dapat diuji Node test runner. `lib/finance/budget.ts` sengaja self-contained; `lib/finance/budget-charts.ts` mengimpor helper dari `budget.ts` memakai ekstensi `.ts` eksplisit (didukung `allowImportingTsExtensions` di `tsconfig.json`) agar Node type stripping dapat meresolvenya.
 - Status, peringatan, dan batas belanja harian anggaran adalah **server-authoritative** — jangan menghitung ulang status atau nominal di klien; tampilkan nilai dari `/summary`.
 - Rekomendasi anggaran tidak boleh disimpan otomatis; pengguna harus meninjau/mengedit dan menerapkan sendiri lewat endpoint alokasi. Sumber data dapat berupa `ai` (dengan `summary` analisis AI) atau fallback `historical|estimate` (`summary: null`).
 - Konteks ke provider AI dibangun **hanya di backend Laravel** dari data agregat; frontend tidak pernah memanggil provider AI atau mengetahui kredensial `AI_*`.
@@ -102,7 +105,7 @@ npm run build    # build production
 npm run start    # jalankan hasil build
 npm run lint     # ESLint
 npm run typecheck
-npm test         # Node test runner (tests/*.test.mjs) — 54 test
+npm test         # Node test runner (tests/*.test.mjs) — 64 test
 ```
 
 Backend Laravel harus berjalan di `API_BASE_URL` (default `http://127.0.0.1:8000/api`).

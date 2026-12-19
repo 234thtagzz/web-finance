@@ -4,6 +4,15 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/). Proyek belum
 
 ## [Unreleased]
 
+### Added — Peningkatan Fase 3: Grafik Pemantauan Anggaran (Recharts)
+
+- `GET /api/budget-periods/{id}/summary` kini menyertakan `daily_spending[]` (`date`, `amount`, `cumulative_amount`): satu entri per tanggal kalender periode (inklusif, urut naik), hanya transaksi pengeluaran milik pengguna di dalam rentang periode, hari tanpa pengeluaran `0.00`, pemasukan dan transaksi pengguna lain tidak masuk; seluruh penjumlahan memakai integer sen `Money`. Field tambahan bersifat aditif (tanpa migration, tanpa perubahan kontrak lama).
+- Frontend `/budget-periods/[id]/monitor` menambahkan 4 grafik Recharts (tanpa dependensi baru): donut alokasi dana (rencana per kategori + dana belum dialokasikan), rencana vs aktual per kategori, tren pengeluaran harian/kumulatif dari `daily_spending`, dan utilisasi kategori dengan status server (`safe|near_limit|exceeded`). Gaya Neo-Brutalism memakai border tebal, hard shadow, dan token warna yang sama; responsif di dalam kontainer `min-w-0` tanpa overflow horizontal.
+- Helper murni `lib/finance/budget-charts.ts` (`parseSignedAmountToCents`, `buildAllocationChartData`, `buildPlannedVsActualData`, `buildSpendingTrendData`, `buildUtilizationData`, `utilizationAxisMax`, `formatCompactCurrency`, `truncateChartLabel`) memakai integer sen untuk semua nilai grafik dan BigInt untuk persentase porsi.
+- Komponen grafik `components/budget-periods/charts/*` (`ChartCard`, `ChartTooltipCard`, `ChartLegend`, `ChartDataTable`, `ChartEmptyState`, 4 komponen grafik): loading mengikuti state halaman, empty state per grafik, error state halaman dengan coba lagi, legenda/tooltip/tabel data berteks (tidak hanya warna), `accessibilityLayer` Recharts, dan `isAnimationActive={false}` untuk menghormati reduced motion.
+- Test backend `BudgetMonitoringTest` ditambah 1 test (total **108 test, 1044 assertion**); test frontend baru `tests/budget-charts.test.mjs` (10 test, total **64 test**).
+- Dokumentasi disinkronkan: OpenAPI 3.1 versi 0.5.0 (`BudgetDailySpending`, `daily_spending` wajib pada `BudgetSummary`), fitur pemantauan/dashboard, arsitektur/alur data/komponen/kontainer, ADR-0004, testing, roadmap, status, dan CHANGELOG.
+
 ### Added — Fase 3: Perencanaan & Pemantauan Anggaran
 
 - Migration/model/factory `BudgetPeriod` (`budget_periods`: `user_id` FK cascade, `name` 100, `start_date`, `end_date`, `initial_amount` DECIMAL(15,2), status enum `draft|active|completed`, `approved_at`/`activated_at`/`completed_at`, index `(user_id,status)` & `(user_id,start_date,end_date)`), `Budget` (`budgets`: `budget_period_id` FK cascade, `category_id` FK restrict, `planned_amount` DECIMAL(15,2), `alert_threshold` DECIMAL(5,2) default 80, unique `(budget_period_id, category_id)`), dan `BudgetRevision` (`budget_revisions`: snapshot kategori, aksi `created|updated|deleted`, nominal/ambang sebelum-sesudah nullable, `budget_id`/`category_id` nullable nullOnDelete, `user_id` cascade).

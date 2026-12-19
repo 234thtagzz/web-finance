@@ -35,6 +35,7 @@ class BudgetMonitoringService
         $expenseCents = 0;
         $actualByCategory = [];
         $expenseCategories = [];
+        $dailyExpenseCents = [];
 
         foreach ($transactions as $transaction) {
             $amountCents = Money::toCents((string) $transaction->amount);
@@ -43,12 +44,15 @@ class BudgetMonitoringService
 
             if ($category->type === Category::TYPE_INCOME) {
                 $incomeCents += $amountCents;
+
                 continue;
             }
 
             $expenseCents += $amountCents;
             $actualByCategory[$categoryId] = ($actualByCategory[$categoryId] ?? 0) + $amountCents;
             $expenseCategories[$categoryId] = $category;
+            $dateKey = $transaction->date->toDateString();
+            $dailyExpenseCents[$dateKey] = ($dailyExpenseCents[$dateKey] ?? 0) + $amountCents;
         }
 
         $budgetsByCategory = $period->budgets->keyBy('category_id');
@@ -169,8 +173,37 @@ class BudgetMonitoringService
             'daily_spending_status' => $dailyStatus,
             'status_counts' => $statusCounts,
             'categories' => $items,
+            'daily_spending' => $this->dailySpendingSeries($period, $dailyExpenseCents),
             'alerts' => $alerts,
         ];
+    }
+
+    /**
+     * @param  array<string, int>  $dailyExpenseCents
+     * @return array<int, array{date: string, amount: string, cumulative_amount: string}>
+     */
+    private function dailySpendingSeries(BudgetPeriod $period, array $dailyExpenseCents): array
+    {
+        $series = [];
+        $cumulativeCents = 0;
+        $cursor = $period->start_date->copy()->startOfDay();
+        $endDate = $period->end_date->copy()->startOfDay();
+
+        while ($cursor->lte($endDate)) {
+            $date = $cursor->toDateString();
+            $amountCents = $dailyExpenseCents[$date] ?? 0;
+            $cumulativeCents += $amountCents;
+
+            $series[] = [
+                'date' => $date,
+                'amount' => Money::fromCents($amountCents),
+                'cumulative_amount' => Money::fromCents($cumulativeCents),
+            ];
+
+            $cursor->addDay();
+        }
+
+        return $series;
     }
 
     private function resolveStatus(

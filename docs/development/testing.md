@@ -9,7 +9,7 @@ Konfigurasi: `finance-backend/phpunit.xml` (test suite `Unit` → `tests/Unit`, 
 php artisan test
 ```
 
-Cakupan saat ini (**104 test, 968 assertion** — terverifikasi 19 Desember 2026):
+Cakupan saat ini (**108 test, 1044 assertion** — terverifikasi 20 Desember 2026):
 
 | Berkas | Cakupan |
 |---|---|
@@ -26,7 +26,7 @@ Cakupan saat ini (**104 test, 968 assertion** — terverifikasi 19 Desember 2026
 | `tests/Feature/BudgetPeriod/BudgetPeriodTest.php` | Buat periode draf (status/user_id body diabaikan, trim nama), validasi field & rentang tanggal, cegah overlap saat buat/ubah, update/hapus draf, draf dengan transaksi tidak dapat dihapus, periode aktif/selesai tidak dapat diubah/dihapus, approve butuh alokasi → activate → complete, hanya satu periode aktif, isolasi antar-pengguna, list/filter/urut/paginasi |
 | `tests/Feature/Budget/BudgetAllocationTest.php` | CRUD alokasi pada draf, validasi duplikat/kategori pemasukan/kategori asing/nominal tidak valid, total tidak boleh melebihi dana awal, perubahan draf membatalkan persetujuan, perubahan periode aktif tercatat sebagai revisi (created/updated/deleted), periode selesai read-only, isolasi kepemilikan alokasi, kategori yang dipakai anggaran tidak dapat dihapus |
 | `tests/Feature/Budget/BudgetRecommendationTest.php` | Estimasi setara tanpa riwayat & tidak menyimpan alokasi, prioritas ×2 pada mode estimasi, riwayat periode selesai dipakai bila relevan, fallback estimasi bila riwayat tidak memuat pengeluaran kategori terpilih, presisi desimal untuk total tidak rata, validasi kategori/prioritas/kepemilikan, hanya untuk periode draf; integrasi AI via `Http::fake` (happy path `data_source: ai` + `summary`/`confidence`, validasi request hanya konteks agregat tanpa email, penskalaan proporsional bila total AI melebihi dana awal, fallback saat HTTP gagal/payload tidak valid) |
-| `tests/Feature/Budget/BudgetMonitoringTest.php` | Perhitungan dana/utilisasi/alert/panduan harian, alokasi `0` dan anggaran terlampaui secara aman, status defisit/dana habis/periode berakhir, transaksi tanggal mundur dipetakan lewat tanggal transaksi dan dihitung ulang setelah edit/hapus, isolasi berdasarkan rentang tanggal dan kepemilikan pengguna |
+| `tests/Feature/Budget/BudgetMonitoringTest.php` | Perhitungan dana/utilisasi/alert/panduan harian, alokasi `0` dan anggaran terlampaui secara aman, status defisit/dana habis/periode berakhir, transaksi tanggal mundur dipetakan lewat tanggal transaksi dan dihitung ulang setelah edit/hapus, isolasi berdasarkan rentang tanggal dan kepemilikan pengguna, seri `daily_spending` (satu entri per tanggal, hari nol, pengeluaran saja tanpa pemasukan, gabungan transaksi sehari, presisi sen, urutan naik, kumulatif, isolasi pengguna & rentang) |
 | `tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php` | Contoh bawaan Laravel (GET `/` → 200, `assertTrue`) |
 
 Helper test: `tests/Concerns/AuthenticatesUsers.php` (membuat/mengganti pengguna dan mengatur `Authorization` header). Catatan: test memanggil `$this->app['auth']->forgetGuards()` di antara request untuk meniru request HTTP baru.
@@ -43,7 +43,7 @@ npm run typecheck
 npm run build
 ```
 
-Cakupan saat ini (**54 test** — terverifikasi 19 Desember 2026):
+Cakupan saat ini (**64 test** — terverifikasi 20 Desember 2026):
 
 | Berkas | Cakupan |
 |---|---|
@@ -55,6 +55,7 @@ Cakupan saat ini (**54 test** — terverifikasi 19 Desember 2026):
 | `tests/finance-query.test.mjs` | Parse/serialize filter transaksi ke URLSearchParams (`search`, `type`, `category_id`, `month`, `start_date`, `end_date`, `sort_by`, `sort_direction`, `page`), penanganan nilai tidak valid/default, reset filter |
 | `tests/finance-domain.test.mjs` | Pengelompokan kategori per tipe, label/format pesan error domain (`CATEGORY_IN_USE`, validasi), helper payload/ID BFF (sanitasi kunci sensitif, validasi ID) |
 | `tests/budget-domain.test.mjs` | Konversi nominal ke sen tanpa floating point, format rupiah/negatif, validasi form periode, validasi ambang 1–100 dan form alokasi (kategori/sisa dana), totalalokasi dan sisa dana berbasis sen, clamp persentase & deteksi nominal negatif, helper daftar periode (urut/filter/hitung status), `readOptionalJsonObject` untuk body kosong/objek valid/tidak valid |
+| `tests/budget-charts.test.mjs` | Transformasi data grafik: parser nominal bertanda, donut alokasi (rencana per kategori + dana belum dialokasikan, alokasi berlebih, kondisi kosong, persentase), rencana vs aktual (filter kategori kosong, presisi sen), tren pengeluaran (urutan, label tanggal Indonesia, kumulatif), utilisasi (hanya rencana > 0, label, batas sumbu), format mata uang kompak/penuh, deteksi aktivitas pengeluaran, pemotongan label sumbu |
 
 ## Verifikasi Integrasi & End-to-End
 

@@ -333,4 +333,77 @@ class BudgetMonitoringTest extends TestCase
 
         $this->assertSame(0, Transaction::query()->where('user_id', $otherUser->id)->count());
     }
+
+    public function test_summary_builds_daily_spending_trend_from_expense_transactions_only(): void
+    {
+        Carbon::setTestNow('2026-12-10 10:00:00');
+
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $period = BudgetPeriod::factory()->for($user)->active()->create([
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-05',
+            'initial_amount' => '100000.00',
+        ]);
+        $food = Category::factory()->for($user)->expense()->create(['name' => 'Makan']);
+        $salary = Category::factory()->for($user)->income()->create(['name' => 'Gaji']);
+
+        $this->createTransactionFor($user, [
+            'category_id' => $salary->id,
+            'amount' => '50000.00',
+            'date' => '2026-12-01',
+        ]);
+        $this->createTransactionFor($user, [
+            'category_id' => $food->id,
+            'amount' => '100.10',
+            'date' => '2026-12-02',
+        ]);
+        $this->createTransactionFor($user, [
+            'category_id' => $food->id,
+            'amount' => '0.20',
+            'date' => '2026-12-02',
+        ]);
+        $this->createTransactionFor($user, [
+            'category_id' => $food->id,
+            'amount' => '0.01',
+            'date' => '2026-12-04',
+        ]);
+        $this->createTransactionFor($user, [
+            'category_id' => $food->id,
+            'amount' => '999.99',
+            'date' => '2026-11-30',
+        ]);
+        $this->createTransactionFor($user, [
+            'category_id' => $food->id,
+            'amount' => '888.88',
+            'date' => '2026-12-06',
+        ]);
+        $this->createTransactionFor($otherUser, [
+            'category_id' => Category::factory()->for($otherUser)->expense()->create()->id,
+            'amount' => '777.77',
+            'date' => '2026-12-02',
+        ]);
+
+        $response = $this->switchToUser($user)->getJson('/api/budget-periods/'.$period->id.'/summary');
+
+        $response->assertOk()
+            ->assertJsonCount(5, 'data.daily_spending')
+            ->assertJsonPath('data.daily_spending.0.date', '2026-12-01')
+            ->assertJsonPath('data.daily_spending.0.amount', '0.00')
+            ->assertJsonPath('data.daily_spending.0.cumulative_amount', '0.00')
+            ->assertJsonPath('data.daily_spending.1.date', '2026-12-02')
+            ->assertJsonPath('data.daily_spending.1.amount', '100.30')
+            ->assertJsonPath('data.daily_spending.1.cumulative_amount', '100.30')
+            ->assertJsonPath('data.daily_spending.2.date', '2026-12-03')
+            ->assertJsonPath('data.daily_spending.2.amount', '0.00')
+            ->assertJsonPath('data.daily_spending.2.cumulative_amount', '100.30')
+            ->assertJsonPath('data.daily_spending.3.date', '2026-12-04')
+            ->assertJsonPath('data.daily_spending.3.amount', '0.01')
+            ->assertJsonPath('data.daily_spending.3.cumulative_amount', '100.31')
+            ->assertJsonPath('data.daily_spending.4.date', '2026-12-05')
+            ->assertJsonPath('data.daily_spending.4.amount', '0.00')
+            ->assertJsonPath('data.daily_spending.4.cumulative_amount', '100.31')
+            ->assertJsonPath('data.total_actual_expenses', '100.31')
+            ->assertJsonPath('data.actual_income', '50000.00');
+    }
 }

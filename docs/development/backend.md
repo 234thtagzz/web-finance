@@ -64,7 +64,7 @@ Belum ada: endpoint agregasi/grafik dashboard lintas periode, ekspor laporan, ve
 - `GET/POST /api/budget-periods`, `GET/PUT/DELETE /api/budget-periods/{id}`, `POST /api/budget-periods/{id}/{approve,activate,complete}` → `BudgetPeriodController` → `BudgetPeriodService` → `BudgetPeriodResource`. Kepemilikan periode dicek lewat Form Request/relasi pengguna; aturan overlap, status, dan satu periode aktif ada di service (transaksi database + `lockForUpdate`).
 - `GET/POST /api/budget-periods/{id}/budgets`, `PUT/DELETE /api/budget-periods/{id}/budgets/{budgetId}` → `BudgetController` → `BudgetAllocationService` → `BudgetResource`. Kategori harus pengeluaran milik pengguna, unik per periode, total ≤ dana awal; perubahan draf membatalkan `approved_at`, perubahan periode aktif mencatat `budget_revisions`.
 - `POST /api/budget-periods/{id}/recommendations` → `BudgetRecommendationController` → `BudgetRecommendationService` (hanya draf; tidak menulis database). Bila `AI_*` terkonfigurasi, `BudgetRecommendationAiClient` memanggil endpoint OpenAI-compatible `POST {AI_BASE_URL}/chat/completions` via HTTP client Laravel `Http::timeout(...)`; output AI divalidasi ketat di server (ID kategori lengkap/unik, nominal string desimal via `Money::toCents`, total diskalakan dengan `Money::allocateByWeights` bila melebihi dana awal), dan bila AI nonaktif/gagal/tidak valid, service memakai fallback deterministik.
-- `GET /api/budget-periods/{id}/summary` → `BudgetSummaryController` → `BudgetMonitoringService` (membaca transaksi dalam rentang tanggal inklusif; menghitung integer sen, status, alert, batas harian).
+- `GET /api/budget-periods/{id}/summary` → `BudgetSummaryController` → `BudgetMonitoringService` (membaca transaksi dalam rentang tanggal inklusif; menghitung integer sen, status, alert, batas harian, dan seri `daily_spending[]` per tanggal periode dari transaksi pengeluaran saja).
 - `GET /api/budget-periods/{id}/revisions` → `BudgetRevisionController` → riwayat revisi terpaginasikan 20/halaman.
 - ID route dibatasi `->whereNumber('id')`; path non-numerik/tidak ada → `404 {"message":"Data tidak ditemukan.","code":"NOT_FOUND"}`.
 
@@ -82,7 +82,7 @@ php artisan serve          # http://localhost:8000
 php artisan test           # PHPUnit (SQLite :memory:)
 ```
 
-Skrip composer juga menyediakan `composer setup` dan `composer dev`; untuk proyek ini lebih jelas menjalankan perintah di atas secara eksplisit. Hasil verifikasi terakhir: **104 test, 968 assertion lulus**.
+Skrip composer juga menyediakan `composer setup` dan `composer dev`; untuk proyek ini lebih jelas menjalankan perintah di atas secara eksplisit. Hasil verifikasi terakhir: **108 test, 1044 assertion lulus** (20 Desember 2026).
 
 ## Pola untuk Fitur Baru (Wajib Diikuti)
 

@@ -24,9 +24,9 @@ Backend Laravel menyediakan API autentikasi (register, login, logout, profil; Sa
 | Profil pengguna | **Terimplementasi (dasar)** — `/profile` read-only dari `/api/user` |
 | Periode &amp; alokasi anggaran | **Terimplementasi (Fase 3)** — periode fleksibel `draft/active/completed`, alokasi per kategori pengeluaran, batas dana awal, riwayat revisi, persetujuan/aktivasi |
 | Rekomendasi anggaran | **Terimplementasi (Fase 3)** — analisis & perhitungan AI (provider OpenAI-compatible) dengan validasi server, fallback deterministik berbasis riwayat hingga 3 periode selesai/estimasi, prioritas ×2, tidak otomatis disimpan |
-| Pemantauan &amp; batas belanja harian | **Terimplementasi (Fase 3)** — `/budget-periods/[id]/monitor`, ringkasan server-side, status &amp; peringatan kategori |
+| Pemantauan &amp; batas belanja harian | **Terimplementasi (Fase 3)** — `/budget-periods/[id]/monitor`, ringkasan server-side, grafik Recharts (alokasi, rencana vs aktual, tren pengeluaran, utilisasi), status &amp; peringatan kategori |
 | Dashboard terproteksi | **Panel anggaran aktif nyata** — profil, pintasan, ringkasan sisa dana/batas harian/peringatan periode aktif; grafik tren bulanan belum ada |
-| Grafik keuangan bulanan &amp; ekspor laporan | Belum diimplementasikan (`recharts` terpasang, belum dipakai) |
+| Grafik keuangan bulanan lintas periode &amp; ekspor laporan | Belum diimplementasikan (Recharts sudah dipakai untuk grafik pemantauan anggaran per periode) |
 
 ## Teknologi
 
@@ -37,7 +37,7 @@ Backend Laravel menyediakan API autentikasi (register, login, logout, profil; Sa
 | Backend | Laravel, PHP | ^13.17, ^8.3 |
 | Auth API | Laravel Sanctum | ^4.0 |
 | Database | MySQL (`finance_db`), SQLite untuk template development | — |
-| Library frontend | Axios, Lucide React (terpakai); Recharts (terpasang, belum dipakai) | ^1.22.0, ^1.94.0, ^3.11.3 |
+| Library frontend | Axios, Lucide React, Recharts (dipakai grafik pemantauan) | ^1.22.0, ^1.94.0, ^3.11.3 |
 
 ## Arsitektur Singkat
 
@@ -107,7 +107,7 @@ Database target: MySQL `finance_db` (dibuat manual). Template `.env.example` baw
 
 ## Pengujian
 
-Backend: `php artisan test` (PHPUnit, SQLite `:memory:`) — **104 test, 968 assertion** mencakup registrasi, login, logout, profil, kedaluwarsa token, rate limit, CRUD kategori/transaksi, filter/urut/paginasi transaksi, isolasi antar-pengguna, serta periode anggaran, alokasi, rekomendasi (termasuk integrasi AI via `Http::fake`, penskalaan total, dan fallback), pemantauan, dan riwayat revisi. Frontend: `npm test` (Node test runner bawaan, **54 test**) mencakup validasi, normalisasi error, helper auth/BFF, format nominal/tanggal, validasi keuangan, query filter URL, payload/domain, dan domain anggaran; ditambah `npm run lint`, `npm run typecheck`, dan `npm run build` (terverifikasi 19 Desember 2026). Belum ada suite browser otomatis. Lihat [docs/development/testing.md](./docs/development/testing.md).
+Backend: `php artisan test` (PHPUnit, SQLite `:memory:`) — **108 test, 1044 assertion** mencakup registrasi, login, logout, profil, kedaluwarsa token, rate limit, CRUD kategori/transaksi, filter/urut/paginasi transaksi, isolasi antar-pengguna, serta periode anggaran, alokasi, rekomendasi (termasuk integrasi AI via `Http::fake`, penskalaan total, dan fallback), pemantauan (termasuk seri `daily_spending`), dan riwayat revisi. Frontend: `npm test` (Node test runner bawaan, **64 test**) mencakup validasi, normalisasi error, helper auth/BFF, format nominal/tanggal, validasi keuangan, query filter URL, payload/domain, domain anggaran, dan transformasi data grafik; ditambah `npm run lint`, `npm run typecheck`, dan `npm run build` (terverifikasi 20 Desember 2026). Belum ada suite browser otomatis. Lihat [docs/development/testing.md](./docs/development/testing.md).
 
 ## Dokumentasi
 

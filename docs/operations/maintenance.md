@@ -18,7 +18,7 @@
 
 ## Utang Teknis yang Diketahui
 
-1. `recharts` terpasang namun belum dipakai — direncanakan untuk grafik tren bulanan Fase 4 atau dipertimbangkan pencabutan bila rencana berubah.
+1. `recharts` sudah dipakai untuk grafik pemantauan per periode di `/budget-periods/[id]/monitor`; grafik tren bulanan lintas periode di dashboard belum ada.
 2. Belum ada verifikasi email, reset kata sandi, rotasi token, maupun manajemen sesi perangkat.
 3. Belum ada konfigurasi CI/CD, Dockerfile, atau test browser otomatis (Playwright/Cypress).
 4. `finance-backend/.env.example` masih memakai template SQLite; MySQL perlu diatur manual di `.env` lokal.

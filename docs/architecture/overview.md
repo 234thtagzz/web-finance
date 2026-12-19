@@ -27,7 +27,7 @@ web-finance/
 
 Dokumentasi ini secara ketat memisahkan:
 
-- **Aktual** — dapat dibuktikan dari source code saat ini (Fase 1 + Fase 2 + Fase 3): autentikasi, kategori, transaksi, periode anggaran fleksibel, alokasi per kategori, rekomendasi AI dengan validasi server dan fallback deterministik, persetujuan/aktivasi/penyelesaian, riwayat revisi, ringkasan pemantauan server-side, dan panel anggaran aktif di dashboard.
+- **Aktual** — dapat dibuktikan dari source code saat ini (Fase 1 + Fase 2 + Fase 3): autentikasi, kategori, transaksi, periode anggaran fleksibel, alokasi per kategori, rekomendasi AI dengan validasi server dan fallback deterministik, persetujuan/aktivasi/penyelesaian, riwayat revisi, ringkasan pemantauan server-side, grafik pemantauan Recharts di halaman monitor (alokasi, rencana vs aktual, tren pengeluaran, utilisasi), dan panel anggaran aktif di dashboard.
 - **Usulan/Direncanakan** — kebutuhan produk yang belum diimplementasikan: grafik tren bulanan/agregasi dashboard lintas periode, ekspor laporan CSV/PDF, verifikasi email/reset kata sandi, manajemen sesi perangkat, dan ubah profil (ditandai eksplisit, tidak pernah digambar sebagai komponen yang sudah ada).
 
 Diagram C4 aktual: [system-context.md](./system-context.md), [container-architecture.md](./container-architecture.md), [component-architecture.md](./component-architecture.md).

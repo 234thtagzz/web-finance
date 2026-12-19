@@ -7,7 +7,7 @@
 | Frontend | `/dashboard` (Server Component terproteksi) → `DashboardOverview` + `ActiveBudgetPanel` |
 | Backend | Tidak ada endpoint agregasi khusus dashboard; panel memakai `GET /api/budget-periods?status=active` dan `GET /api/budget-periods/{id}/summary` yang sudah ada |
 | Tabel | `budget_periods`, `budgets`, `transactions`, `categories` (melalui endpoint anggaran) |
-| Dependensi siap | `recharts` terpasang (`package.json`) tetapi belum dipakai di kode mana pun |
+| Dependensi | `recharts` ^3.11.3 terpasang dan dipakai grafik pemantauan di `/budget-periods/[id]/monitor`; dashboard belum memakai grafik |
 
 ## Yang Sudah Berjalan
 
@@ -21,7 +21,7 @@
 
 ## Yang Belum Ada
 
-- Ringkasan saldo total lintas periode dan grafik tren bulanan (Recharts belum digunakan).
+- Ringkasan saldo total lintas periode dan grafik tren bulanan lintas periode di dashboard (Recharts sudah dipakai di monitor periode, tetapi belum untuk agregasi dashboard).
 - Ekspor laporan dan notifikasi/peringatan di luar halaman (mis. email/push).
 
 Kebutuhan lanjutan dan status: [../project/roadmap.md](../project/roadmap.md), [../project/status.md](../project/status.md).

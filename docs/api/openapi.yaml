@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Personal Finance Management API
-  version: 0.4.0
+  version: 0.5.0
   description: |
     REST API Personal Finance Management (backend Laravel dalam monorepo web-finance).
 
@@ -12,8 +12,11 @@ info:
     per pengguna. Fase 3 menambahkan periode anggaran (`/api/budget-periods`),
     alokasi per kategori (`/budgets`), rekomendasi anggaran berbasis AI dengan
     fallback deterministik (`/recommendations`), persetujuan/aktivasi/penyelesaian,
-    ringkasan pemantauan (`/summary`), dan riwayat revisi (`/revisions`). Grafik
-    tren dashboard dan ekspor laporan belum diimplementasikan dan tidak tercantum.
+    ringkasan pemantauan (`/summary`), dan riwayat revisi (`/revisions`). Sejak
+    versi 0.5.0, `/summary` juga menyertakan seri `daily_spending` (harian dan
+    kumulatif) untuk grafik pemantauan anggaran berbasis Recharts. Grafik tren
+    bulanan lintas periode di dashboard dan ekspor laporan belum diimplementasikan
+    dan tidak tercantum.
 
     Aplikasi web memakai route handler Next.js (`/api/auth/*`,
     `/api/categories/*`, `/api/transactions/*`, `/api/budget-periods/*`) sebagai
@@ -1256,6 +1259,10 @@ paths:
         sen) dan bernilai nol bila sisa dana tidak positif atau hari tersisa 0.
         Status harian: `available`, `deficit`, `no_funds`, `period_ended`.
         Status kategori: `safe`, `near_limit`, `exceeded`, `unallocated`.
+        `daily_spending` memuat satu entri per tanggal kalender periode (inklusif,
+        urut naik) berisi pengeluaran aktual hari itu dan akumulasinya; hanya
+        transaksi pengeluaran milik pengguna dalam rentang periode yang dihitung,
+        hari tanpa pengeluaran bernilai `0.00`, dan pemasukan tidak pernah masuk.
       operationId: getBudgetSummary
       security:
         - bearerAuth: []
@@ -2184,6 +2191,26 @@ components:
         utilization_percentage:
           type: ["string", "null"]
           example: '80.00'
+    BudgetDailySpending:
+      type: object
+      additionalProperties: false
+      required:
+        - date
+        - amount
+        - cumulative_amount
+      properties:
+        date:
+          type: string
+          format: date
+          example: '2026-12-02'
+        amount:
+          type: string
+          description: Total pengeluaran aktual pada tanggal tersebut.
+          example: '30000.00'
+        cumulative_amount:
+          type: string
+          description: Akumulasi pengeluaran aktual dari awal periode sampai tanggal tersebut.
+          example: '30000.00'
     BudgetStatusCounts:
       type: object
       additionalProperties: false
@@ -2228,6 +2255,7 @@ components:
         - daily_spending_status
         - status_counts
         - categories
+        - daily_spending
         - alerts
       properties:
         period:
@@ -2276,6 +2304,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BudgetCategorySummary'
+        daily_spending:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetDailySpending'
         alerts:
           type: array
           items:

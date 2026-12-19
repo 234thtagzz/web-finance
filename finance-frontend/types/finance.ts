@@ -242,6 +242,12 @@ export interface BudgetAlert {
   utilization_percentage: string | null;
 }
 
+export interface BudgetDailySpending {
+  date: string;
+  amount: string;
+  cumulative_amount: string;
+}
+
 export interface BudgetStatusCounts {
   safe: number;
   near_limit: number;
@@ -265,6 +271,7 @@ export interface BudgetSummary {
   daily_spending_status: DailySpendingStatus;
   status_counts: BudgetStatusCounts;
   categories: BudgetCategoryMonitoring[];
+  daily_spending: BudgetDailySpending[];
   alerts: BudgetAlert[];
 }
 

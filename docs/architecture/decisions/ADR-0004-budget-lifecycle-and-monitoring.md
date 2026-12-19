@@ -24,6 +24,7 @@ Pengguna perlu merencanakan dana awal untuk rentang tanggal fleksibel (bukan sel
    - `remaining_days` menghitung hari inklusif dari hari ini (atau `start_date` bila periode belum mulai) sampai `end_date`; `0` bila periode sudah berakhir.
    - Status harian: `period_ended` (`remaining_days = 0`), `deficit` (`remaining_funds < 0`), `no_funds` (`remaining_funds = 0`), selain itu `available`.
    - Status kategori: `unallocated` (tanpa anggaran, atau anggaran `0` dengan realisasi `0`), `exceeded` (realisasi > anggaran, termasuk anggaran `0` dengan realisasi > `0`), `near_limit` (utilisasi ≥ ambang), selain itu `safe`. Klien hanya merender nilai dari server, tidak menghitung ulang status.
+   - `daily_spending[]` — satu entri per tanggal kalender periode (`date`, `amount`, `cumulative_amount`) dari transaksi pengeluaran yang sama, urut naik, hari tanpa pengeluaran bernilai `0.00`. Ini satu-satunya sumber grafik tren; pemasukan, transaksi di luar rentang, dan transaksi pengguna lain tidak pernah masuk. Grafik alokasi dana, rencana vs aktual, dan utilisasi ditransformasi di klien dari field `/summary` yang sudah ada (integer sen untuk nilai grafik) tanpa menghitung ulang saldo atau status.
 7. **Uang & error domain** — semua nominal adalah string desimal dua angka di belakang koma; perhitungan internal memakai integer sen (`Money`). Pelanggaran aturan domain melempar `BudgetRuleViolation` yang dirender `422` dengan `{message, code, errors?}`.
 8. **Isolasi & BFF** — semua query melewati relasi pengguna token; resource milik pengguna lain → `404 NOT_FOUND` generik. Route Next.js `/api/budget-periods/**` memakai `proxyFinanceRequest` yang sama (cookie `HttpOnly`, Bearer server-side, cek origin mutasi, sanitasi payload/respons, ID angka positif, query GET dipertahankan).
 
@@ -41,7 +42,7 @@ Pengguna perlu merencanakan dana awal untuk rentang tanggal fleksibel (bukan sel
 
 - Positif: aturan domain terpusat di service (`BudgetPeriodService`, `BudgetAllocationService`, `BudgetRecommendationService`, `BudgetMonitoringService`), uang bebas galat floating point, rekomendasi dapat diuji deterministik, dan perubahan periode aktif dapat diaudit.
 - Negatif/risiko: ringkasan menghitung ulang transaksi per request (cukup untuk skala pribadi, perlu indeks/agregasi bila data besar); periode tidak boleh tumpang tindih sehingga koreksi rentang harus lewat draf; revisi hanya tercatat pada periode aktif, bukan draf.
-- Tindak lanjut: grafik tren lintas periode, ekspor laporan, dan penjadwalan ringkasan di masa depan harus memakai ulang `Money`/service yang sama, bukan menduplikasi rumus.
+- Tindak lanjut: grafik tren lintas periode, ekspor laporan, dan penjadwalan ringkasan di masa depan harus memakai ulang `Money`/service yang sama, bukan menduplikasi rumus. Grafik pemantauan per periode (alokasi, rencana vs aktual, tren harian, utilisasi) sudah tersedia memakai Recharts dari `/summary`.
 
 ## Bukti & Referensi
 
