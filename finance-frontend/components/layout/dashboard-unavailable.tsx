@@ -9,7 +9,7 @@ export function DashboardUnavailable() {
         </span>
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-3xl font-bold tracking-tight">
-            Dashboard belum dapat dimuat
+            Halaman belum dapat dimuat
           </h1>
           <p className="text-base leading-relaxed text-muted">
             Layanan autentikasi sedang tidak dapat dihubungi. Sesi kamu belum tentu berakhir.

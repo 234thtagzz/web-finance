@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -48,6 +49,15 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => 'Terlalu banyak percobaan. Silakan coba lagi nanti.',
                     'code' => 'TOO_MANY_REQUESTS',
                 ], 429, $exception->getHeaders());
+            }
+        });
+
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Data tidak ditemukan.',
+                    'code' => 'NOT_FOUND',
+                ], 404);
             }
         });
     })->create();
